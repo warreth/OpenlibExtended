@@ -7,13 +7,10 @@
     "architecture": {
         "64bit": {
             "url": "https://github.com/warreth/OpenlibExtended/releases/download/v1.9.0-beta1/openlib-windows-x64-1.9.0-beta1.exe",
-            "hash": "6315cf972e4e44cf15cd5f1f64280b292406d7333b7ef48585a30685259b2621",
-            "installer": {
-                "type": "innosetup",
-                "script": "OpenlibExtended"
-            }
+            "hash": "6315cf972e4e44cf15cd5f1f64280b292406d7333b7ef48585a30685259b2621"
         }
     },
+    "innosetup": true,
     "bin": "OpenlibExtended.exe",
     "shortcuts": [
         [
