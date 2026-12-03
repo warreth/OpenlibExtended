@@ -42,7 +42,7 @@ void main() {
     );
   });
 
-  test('64bit architecture has url, sha256 hash and installer', () {
+  test('64bit architecture has url and sha256 hash', () {
     final arch = manifest['architecture'] as Map<String, dynamic>;
     expect(arch, contains('64bit'));
 
@@ -54,10 +54,15 @@ void main() {
     expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(hash), isTrue,
         reason: 'hash must be a lowercase 64-char sha256: $hash');
 
-    // The exe is an Inno Setup installer; Scoop extracts it with
-    // innounp via this hint.
-    final installer = bits['installer'] as Map<String, dynamic>;
-    expect(installer['type'], 'innosetup');
+  });
+
+  test('declares the Inno Setup extraction hint', () {
+    // The exe is an Inno Setup installer. Scoop only extracts it (via
+    // innounp) when the top-level `innosetup` flag is set; the old
+    // `installer.type` field was never read by Scoop.
+    expect(manifest['innosetup'], isTrue);
+    final bits = manifest['architecture']['64bit'] as Map<String, dynamic>;
+    expect(bits, isNot(contains('installer')));
   });
 
   test('url version matches the manifest version', () {
