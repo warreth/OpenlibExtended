@@ -21,7 +21,7 @@ Map<String, dynamic> _readArb(String locale) {
 }
 
 void main() {
-  final locales = ['en', 'de', 'fr', 'es', 'ru'];
+  final locales = ['en', 'de', 'fr', 'es', 'ru', 'pt'];
 
   test('generated delegates expose exactly the shipped locales', () {
     expect(AppLocalizations.supportedLocales.map((l) => l.languageCode),
@@ -78,6 +78,7 @@ void main() {
     late AppLocalizations de;
     late AppLocalizations fr;
     late AppLocalizations ru;
+    late AppLocalizations pt;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -114,12 +115,26 @@ void main() {
       ),
     );
 
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('pt'),
+        builder: (context, _) {
+          pt = AppLocalizations.of(context);
+          return const SizedBox();
+        },
+      ),
+    );
+
     expect(de.settingsTitle, 'Einstellungen');
     expect(de.cancel, 'Abbrechen');
     expect(fr.settingsTitle, 'Paramètres');
     expect(fr.cancel, 'Annuler');
     expect(ru.settingsTitle, 'Настройки');
     expect(ru.cancel, 'Отмена');
+    expect(pt.settingsTitle, 'Configurações');
+    expect(pt.cancel, 'Cancelar');
   });
 
   testWidgets('the language dropdown writes the locale preference',
