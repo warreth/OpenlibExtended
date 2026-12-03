@@ -142,6 +142,14 @@ List<SlumSite> parseSlumPage(
       if (!host.contains('welib') || skipHosts.contains(host)) continue;
     }
 
+    // Anna's page also lists file servers (annas.dl*) and the software
+    // archive; both answer /md5/ with "Link expired or invalid" (#124).
+    final cardId = card.attributes['id'] ?? '';
+    if (service == MirrorService.annasArchive &&
+        (cardId.startsWith('annas.dl') || cardId == 'annas.software')) {
+      continue;
+    }
+
     final status = _parseStatus(card);
     final protection = _parseProtection(card, status);
 

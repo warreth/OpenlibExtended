@@ -27,10 +27,19 @@ void main() {
           _fixture('slum_annas.html'), MirrorService.annasArchive);
     });
 
-    test('lists every mirror SLUM publishes', () {
+    test('lists the book mirrors SLUM publishes', () {
       final hosts = sites.map((s) => s.host).toSet();
       expect(hosts, containsAll(['annas-archive.gl', 'annas-archive.pk']));
-      expect(sites.length, greaterThanOrEqualTo(4));
+      expect(sites.length, greaterThanOrEqualTo(3));
+    });
+
+    test('skips download-only servers and the software archive', () {
+      // annas.dl* answer every /md5/ with "Link expired or invalid"
+      // (#124), and the software subdomain is not the book archive.
+      final hosts = sites.map((s) => s.host).toSet();
+      expect(hosts, isNot(contains('yqrii5.org')));
+      expect(hosts, isNot(contains('wbsg8v.xyz')));
+      expect(hosts, isNot(contains('software.annas-archive.gl')));
     });
 
     test('reads DDoS-Guard as the gate, not "protected" as a status only',
