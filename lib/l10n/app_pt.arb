@@ -192,7 +192,7 @@
   "selectStorageToContinue": "Selecione uma pasta de armazenamento para continuar",
   "getStarted": "Começar",
   "next": "Avançar",
-  "welcomeTitle": "Bem-vindo ao OpenlibExtended",
+  "welcomeTitle": "Boas-vindas ao OpenlibExtended",
   "welcomeSubtitle": "Seu portal pessoal para um mundo de conhecimento. Vamos configurar tudo.",
   "whereToStoreBooks": "Onde devemos guardar seus livros?",
   "noPathSelected": "Nenhum caminho selecionado",
@@ -247,7 +247,7 @@
   "whatsNewUpdateInstances": "Atualizar lista de espelhos",
   "whatsNewInstancesUpdated": "Lista de espelhos atualizada",
   "whatsNewContinue": "Continuar",
-  "whatsNewFeatureSpeed": "Os downloads começam mais rápido: sem sondagem de espelhos, hosts rápidos primeiro, gateways IPFS lentos por último.",
+  "whatsNewFeatureSpeed": "Os downloads começam mais rápido: sem sondagem de espelhos, servidores rápidos primeiro, gateways IPFS lentos por último.",
   "whatsNewFeatureSourceLabels": "Agora cada resultado de busca e download mostra de qual catálogo veio.",
   "whatsNewFeatureCovers": "Capas ausentes do LibGen são buscadas na página de detalhes do livro."
 }

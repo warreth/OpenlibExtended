@@ -605,7 +605,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get next => 'Avançar';
 
   @override
-  String get welcomeTitle => 'Bem-vindo ao OpenlibExtended';
+  String get welcomeTitle => 'Boas-vindas ao OpenlibExtended';
 
   @override
   String get welcomeSubtitle =>
@@ -791,7 +791,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNewFeatureSpeed =>
-      'Os downloads começam mais rápido: sem sondagem de espelhos, hosts rápidos primeiro, gateways IPFS lentos por último.';
+      'Os downloads começam mais rápido: sem sondagem de espelhos, servidores rápidos primeiro, gateways IPFS lentos por último.';
 
   @override
   String get whatsNewFeatureSourceLabels =>
