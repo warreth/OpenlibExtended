@@ -10,6 +10,7 @@ import 'package:epub_view/epub_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:openlib/core/epub_images.dart';
 import 'package:openlib/services/files.dart' show getFilePath;
 import 'package:openlib/services/tts_service.dart';
 import 'package:openlib/ui/components/snack_bar_widget.dart';
@@ -142,9 +143,8 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
   @override
   void initState() {
     super.initState();
-    // Initialize with standard options
     _epubReaderController = EpubController(
-      document: EpubDocument.openFile(File(widget.filePath)),
+      document: _openEpubDocument(),
       // NOTE: We'll set CFI later in onDocumentLoaded because we need to fetch it async
     );
 
@@ -162,6 +162,12 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
       _checkTutorial();
       _focusNode.requestFocus();
     });
+  }
+
+  Future<EpubBook> _openEpubDocument() async {
+    final book = await EpubDocument.openFile(File(widget.filePath));
+    addEpubImageAliases(book);
+    return book;
   }
 
   Future<void> _loadFontSize() async {
