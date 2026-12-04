@@ -73,6 +73,7 @@ class _WebviewState extends ConsumerState<Webview> {
     _linksFound = true;
     _logger.warning('No download links found before the timeout',
         tag: 'WebView', metadata: {'url': widget.url});
+    unawaited(_closeDesktopWebview());
     Navigator.pop(context, const <String>[]);
   }
 
@@ -276,6 +277,19 @@ class _WebviewState extends ConsumerState<Webview> {
     });
   }
 
+  /// Linux keeps its window (programmatic close crashed GTK); Windows closes.
+  Future<void> _closeDesktopWebview() async {
+    final webview = _desktopWebview;
+    _desktopWebview = null;
+    if (webview == null || !PlatformUtils.isWindows) return;
+    try {
+      webview.close();
+    } catch (e) {
+      _logger.debug("Could not close the desktop webview",
+          tag: "WebView", metadata: {"error": e.toString()});
+    }
+  }
+
   void _returnLinksAndClose() async {
     if (_capturedDownloadLinks.isNotEmpty && !_linksFound && mounted) {
       _linksFound = true;
@@ -287,10 +301,7 @@ class _WebviewState extends ConsumerState<Webview> {
       // Save links before any operations
       final links = List<String>.from(_capturedDownloadLinks);
 
-      // DON'T close the webview programmatically - causes OpenGL crash on Linux
-      // Instead, just clear reference and let user close it manually
-      // The onClose handler will fire when user closes the window
-      _desktopWebview = null;
+      await _closeDesktopWebview();
 
       // Return the links immediately
       if (mounted) {
@@ -303,8 +314,8 @@ class _WebviewState extends ConsumerState<Webview> {
   void dispose() {
     _pollingTimer?.cancel();
     _overlayTimeout?.cancel();
-    // Don't close the webview - let it remain open to avoid OpenGL crash
-    // The user will close it manually
+    // Windows must not keep the WebView2 window behind the page.
+    unawaited(_closeDesktopWebview());
     super.dispose();
   }
 
@@ -321,9 +332,8 @@ class _WebviewState extends ConsumerState<Webview> {
               onPressed: () {
                 _pollingTimer?.cancel();
                 _pollingTimer = null;
-                // Don't call _desktopWebview?.close() - causes GTK crash
-                // Just null it and let user close the window
-                _desktopWebview = null;
+                _linksFound = true;
+                unawaited(_closeDesktopWebview());
                 if (mounted) {
                   Navigator.pop(context, _capturedDownloadLinks);
                 }

@@ -80,7 +80,9 @@ class SlumCatalogue {
   /// How long a fetched catalogue stays fresh.
   static const Duration ttl = Duration(minutes: 10);
 
-  static const String _cacheKey = 'slum_catalogue_cache';
+  // v2 drops the file servers older builds cached as book mirrors; an
+  // offline start must not keep sending /md5/ to "Link expired" (#124).
+  static const String _cacheKey = 'slum_catalogue_cache_v2';
 
   Map<MirrorService, List<SlumSite>> _cache = {};
   DateTime? _fetchedAt;

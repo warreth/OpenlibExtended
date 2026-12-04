@@ -21,9 +21,13 @@ class MirrorFetcherService {
   Future<List<String>> fetchMirrors(String url) async {
     _logger.info('Starting background mirror fetch', tag: 'MirrorFetcher', metadata: {'url': url});
     
-    // On Linux, WebView is not supported - return empty to trigger manual download flow
-    if (PlatformUtils.isLinux) {
-      _logger.warning('WebView not supported on Linux, returning empty mirrors', tag: 'MirrorFetcher');
+    // Linux has no webview and Windows ships no native inappwebview
+    // (it crashes on exit, #122); use the visible desktop flow instead.
+    if (PlatformUtils.isLinux || PlatformUtils.isWindows) {
+      _logger.warning(
+          'Headless WebView not supported on this desktop, '
+          'returning empty mirrors',
+          tag: 'MirrorFetcher');
       return [];
     }
     
