@@ -4,9 +4,13 @@
 
 A flutter text to speech plugin (Swift,Kotlin)
 
+> This local fork drops Windows plugin registration for
+> OpenLibExtended #122 (the Windows native plugin was removed). Windows
+> has no TTS support through this package; use the other platforms.
+
 ## Features
 
-- [x] Android, iOS, Web, Windows & macOS
+- [x] Android, iOS, Web & macOS
   - [x] speak
   - [x] stop
   - [x] get languages
@@ -22,7 +26,7 @@ A flutter text to speech plugin (Swift,Kotlin)
   - [x] speech marks (requires iOS 7+, Android 26+, and default voice engine for web)
 - [x] Android, iOS
   - [x] synthesize to file (requires iOS 13+)
-- [x] Android, iOS, Web, & Windows
+- [x] Android, iOS & Web
   - [x] pause
 - [x] Android
   - [x] set silence
@@ -187,7 +191,6 @@ await flutterTts.pause();
 await flutterTts.synthesizeToFile("Hello World", Platform.isAndroid ? "tts.wav" : "tts.caf", false);
 
 // Each voice is a Map containing at least these keys: name, locale
-// - Windows (UWP voices) only: gender, identifier
 // - iOS, macOS only: quality, gender, identifier
 // - Android only: quality, latency, network_required, features 
 List<Map> voices = await flutterTts.getVoices;

@@ -1,5 +1,6 @@
 // Dart imports:
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' as io;
 
 // Flutter imports:
@@ -17,6 +18,38 @@ import 'package:path_provider/path_provider.dart';
 import 'package:openlib/services/platform_utils.dart';
 import 'package:openlib/services/logger.dart';
 import 'package:openlib/services/ddos_protection_handler.dart';
+
+/// Decodes the mirrored list captured from the page's JavaScript.
+///
+/// The script returns `JSON.stringify(links)`. Linux hands back that
+/// string as-is; Windows (WebView2) evaluates it one level further and
+/// method-channel-encodes the resulting JS string, so the value arrives
+/// as a JSON string containing the JSON array. Parsing instead of
+/// stripping brackets/quotes also keeps commas inside URL query strings
+/// intact.
+@visibleForTesting
+List<String> decodeCapturedLinks(String raw, {required bool windows}) {
+  final text = raw.trim();
+  if (text.isEmpty || text == 'null') return const [];
+  dynamic decoded;
+  try {
+    decoded = jsonDecode(text);
+  } catch (_) {
+    return const [];
+  }
+  if (windows && decoded is String) {
+    try {
+      decoded = jsonDecode(decoded);
+    } catch (_) {
+      return const [];
+    }
+  }
+  if (decoded is! List) return const [];
+  return [
+    for (final item in decoded)
+      if (item is String && item.startsWith('http')) item,
+  ];
+}
 
 class Webview extends ConsumerStatefulWidget {
   const Webview({
@@ -89,7 +122,7 @@ class _WebviewState extends ConsumerState<Webview> {
         await webviewDataDir.create(recursive: true);
       }
 
-      _desktopWebview = await desktop_webview.WebviewWindow.create(
+      final webview = await desktop_webview.WebviewWindow.create(
         configuration: desktop_webview.CreateConfiguration(
           windowHeight: 720,
           windowWidth: 1280,
@@ -97,6 +130,17 @@ class _WebviewState extends ConsumerState<Webview> {
           userDataFolderWindows: webviewDataDir.path,
         ),
       );
+      // The page can be popped while the window is still being created;
+      // don't adopt (or leak) a window the user no longer has a page for.
+      if (!mounted || _linksFound) {
+        if (PlatformUtils.isWindows) {
+          try {
+            webview.close();
+          } catch (_) {}
+        }
+        return;
+      }
+      _desktopWebview = webview;
 
       setState(() {
         _isDesktopWebviewOpen = true;
@@ -237,37 +281,21 @@ class _WebviewState extends ConsumerState<Webview> {
               return JSON.stringify(links);
             })()""").catchError((_) => null);
 
-          if (result != null &&
-              result.toString() != "null" &&
-              result.toString() != "[]") {
-            try {
-              final linksStr = result.toString();
-              final cleanStr = linksStr
-                  .replaceAll('[', '')
-                  .replaceAll(']', '')
-                  .replaceAll('"', '');
-              final links = cleanStr
-                  .split(',')
-                  .where(
-                      (l) => l.trim().isNotEmpty && l.trim().startsWith('http'))
-                  .toList();
-
-              for (final link in links) {
-                final cleanLink = link.trim();
-                if (cleanLink.isNotEmpty &&
-                    !_capturedDownloadLinks.contains(cleanLink)) {
-                  _capturedDownloadLinks.add(cleanLink);
-                }
+          if (result != null && result.toString() != "null") {
+            final links = decodeCapturedLinks(
+              result.toString(),
+              windows: PlatformUtils.isWindows,
+            );
+            for (final link in links) {
+              if (!_capturedDownloadLinks.contains(link)) {
+                _capturedDownloadLinks.add(link);
               }
-              if (_capturedDownloadLinks.isNotEmpty) {
-                _logger.info("Extracted mirror links",
-                    tag: "WebView",
-                    metadata: {"count": _capturedDownloadLinks.length});
-                _returnLinksAndClose();
-              }
-            } catch (e) {
-              _logger.error("Failed to parse mirror links",
-                  tag: "WebView", error: e);
+            }
+            if (_capturedDownloadLinks.isNotEmpty) {
+              _logger.info("Extracted mirror links",
+                  tag: "WebView",
+                  metadata: {"count": _capturedDownloadLinks.length});
+              _returnLinksAndClose();
             }
           }
         }

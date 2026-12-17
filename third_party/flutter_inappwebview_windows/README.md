@@ -1,13 +1,25 @@
 # flutter\_inappwebview\_windows
 
-The Windows WebView2 implementation of [`flutter_inappwebview`](https://pub.dev/packages/flutter_inappwebview).
+Local compatibility shim for
+[`flutter_inappwebview`](https://pub.dev/packages/flutter_inappwebview).
 
-## Usage
+This fork keeps the package's Dart API so code compiles, but it registers
+**no native Windows implementation**. The upstream Windows native plugin
+was removed because it released a static WinRT compositor during DLL
+detach and failed on exit (#122).
 
-This package is [endorsed](https://flutter.dev/docs/development/packages-and-plugins/developing-packages#endorsed-federated-plugin),
-which means you can simply use `flutter_inappwebview`
-normally. This package will be automatically included in your app when you do,
-so you do not need to add it to your `pubspec.yaml`.
+## Restriction
 
-However, if you `import` this package to use any of its APIs directly, you
-should add it to your `pubspec.yaml` as usual.
+Windows callers must use
+[`desktop_webview_window`](https://pub.dev/packages/desktop_webview_window)
+for visible web views. Calling `flutter_inappwebview` APIs on Windows can
+still reach the upstream method channel - for example
+`InAppBrowser.openUrlRequest` sends `open` - and fails with
+`MissingPluginException` because this fork has no native handler.
+
+## Upstream
+
+Upstream `flutter_inappwebview` is an endorsed federated plugin whose
+Windows implementation can be used without adding it to `pubspec.yaml`.
+That guidance does not apply to this fork: keeping the Dart API is for
+compatibility, not runtime support.

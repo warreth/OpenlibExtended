@@ -56,7 +56,8 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     private var ttsStatus: Int? = null
     private var selectedEngine: String? = null
     private var engineResult: Result? = null
-    private var parcelFileDescriptor: ParcelFileDescriptor? = null
+    private val parcelFileDescriptors = HashMap<String, ParcelFileDescriptor>()
+    private val synthUris = HashMap<String, Uri>()
     private var audioManager: AudioManager? = null
     private var audioFocusRequest: AudioFocusRequest? = null
 
@@ -64,6 +65,8 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         private const val SILENCE_PREFIX = "SIL_"
         private const val SYNTHESIZE_TO_FILE_PREFIX = "STF_"
     }
+
+    private enum class SpeakOutcome { ENQUEUED, RECONNECTING, FAILED }
 
     private fun initInstance(messenger: BinaryMessenger, context: Context) {
         this.context = context
@@ -102,14 +105,18 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                     }
                 }
                 if (Build.VERSION.SDK_INT < 26) {
-                    onProgress(utteranceId, 0, utterances[utteranceId]!!.length)
+                    // Only speech utterances are tracked in `utterances`;
+                    // STF_/SIL_ ids would throw on `!!`.
+                    utterances[utteranceId]?.let { text ->
+                        onProgress(utteranceId, 0, text.length)
+                    }
                 }
             }
 
             override fun onDone(utteranceId: String) {
                 if (utteranceId.startsWith(SILENCE_PREFIX)) return
                 if (utteranceId.startsWith(SYNTHESIZE_TO_FILE_PREFIX)) {
-                    closeParcelFileDescriptor(false)
+                    cleanupSynthOutput(utteranceId, false)
                     Log.d(tag, "Utterance ID has completed: $utteranceId")
                     if (awaitSynthCompletion) {
                         synthCompletion(1)
@@ -133,6 +140,15 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                     tag,
                     "Utterance ID has been stopped: $utteranceId. Interrupted: $interrupted"
                 )
+                if (utteranceId.startsWith(SYNTHESIZE_TO_FILE_PREFIX)) {
+                    // Cancelled file synthesis: release its output and
+                    // settle the awaiting call, but emit no speech event.
+                    cleanupSynthOutput(utteranceId, true)
+                    if (awaitSynthCompletion) {
+                        synthCompletion(0)
+                    }
+                    return
+                }
                 if (awaitSpeakCompletion) {
                     speaking = false
                 }
@@ -168,14 +184,15 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
             @Deprecated("")
             override fun onError(utteranceId: String) {
                 if (utteranceId.startsWith(SYNTHESIZE_TO_FILE_PREFIX)) {
-                    closeParcelFileDescriptor(true)
+                    cleanupSynthOutput(utteranceId, true)
                     if (awaitSynthCompletion) {
-                        synth = false
+                        synthCompletion(0)
                     }
                     invokeMethod("synth.onError", "Error from TextToSpeech (synth)")
                 } else {
+                    utterances.remove(utteranceId)
                     if (awaitSpeakCompletion) {
-                        speaking = false
+                        speakCompletion(0)
                     }
                     invokeMethod("speak.onError", "Error from TextToSpeech (speak)")
                 }
@@ -184,47 +201,45 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
 
             override fun onError(utteranceId: String, errorCode: Int) {
                 if (utteranceId.startsWith(SYNTHESIZE_TO_FILE_PREFIX)) {
-                    closeParcelFileDescriptor(true)
+                    cleanupSynthOutput(utteranceId, true)
                     if (awaitSynthCompletion) {
-                        synth = false
+                        synthCompletion(0)
                     }
                     invokeMethod("synth.onError", "Error from TextToSpeech (synth) - $errorCode")
                 } else {
+                    utterances.remove(utteranceId)
                     if (awaitSpeakCompletion) {
-                        speaking = false
+                        speakCompletion(0)
                     }
                     invokeMethod("speak.onError", "Error from TextToSpeech (speak) - $errorCode")
                 }
+                releaseAudioFocus()
             }
         }
 
     fun speakCompletion(success: Int) {
         speaking = false
+        // Capture the result for this utterance now: a queued speak()
+        // arriving before the posted task runs must not have its slot
+        // settled by this older completion.
+        val result = speakResult
+        speakResult = null
         handler!!.post {
-            speakResult?.success(success)
-            speakResult = null
+            result?.success(success)
         }
     }
 
     fun synthCompletion(success: Int) {
         synth = false
+        val result = synthResult
+        synthResult = null
         handler!!.post {
-            synthResult?.success(success)
-            synthResult = null
+            result?.success(success)
         }
     }
 
     private val onInitListenerWithCallback: TextToSpeech.OnInitListener =
         TextToSpeech.OnInitListener { status ->
-            // Handle pending method calls (sent while TTS was initializing)
-            synchronized(this@FlutterTtsPlugin) {
-                ttsStatus = status
-                for (call in pendingMethodCalls) {
-                    call.run()
-                }
-                pendingMethodCalls.clear()
-            }
-
             if (status == TextToSpeech.SUCCESS) {
                 tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
                 try {
@@ -243,19 +258,22 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                 engineResult!!.error("TtsError","Failed to initialize TextToSpeech with status: $status", null)
             }
             //engineResult = null
+
+            // Replay pending calls only after initialization is complete so
+            // their settings (e.g. setLanguage) are not reset afterwards.
+            val pending: List<Runnable>
+            synchronized(this@FlutterTtsPlugin) {
+                ttsStatus = status
+                pending = ArrayList(pendingMethodCalls)
+                pendingMethodCalls.clear()
+            }
+            for (call in pending) {
+                call.run()
+            }
         }
 
     private val onInitListenerWithoutCallback: TextToSpeech.OnInitListener =
         TextToSpeech.OnInitListener { status ->
-            // Handle pending method calls (sent while TTS was initializing)
-            synchronized(this@FlutterTtsPlugin) {
-                ttsStatus = status
-                for (call in pendingMethodCalls) {
-                    call.run()
-                }
-                pendingMethodCalls.clear()
-            }
-
             if (status == TextToSpeech.SUCCESS) {
                 tts!!.setOnUtteranceProgressListener(utteranceProgressListener)
                 try {
@@ -271,7 +289,63 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
             } else {
                 Log.e(tag, "Failed to initialize TextToSpeech with status: $status")
             }
+
+            val pending: List<Runnable>
+            synchronized(this@FlutterTtsPlugin) {
+                ttsStatus = status
+                pending = ArrayList(pendingMethodCalls)
+                pendingMethodCalls.clear()
+            }
+            for (call in pending) {
+                call.run()
+            }
         }
+
+    private fun handleSpeakCall(call: MethodCall, result: Result, allowRetry: Boolean) {
+        var text: String = call.argument("text")!!
+        val focus: Boolean = call.argument("focus")!!
+        if (pauseText == null) {
+            pauseText = text
+            currentText = pauseText!!
+        }
+        if (isPaused) {
+            // Ensure the text hasn't changed
+            if (currentText == text) {
+                text = pauseText!!
+            } else {
+                pauseText = text
+                currentText = pauseText!!
+                lastProgress = 0
+            }
+        }
+        if (speaking) {
+            // If TTS is set to queue mode, allow the utterance to be queued up rather than discarded
+            if (queueMode == TextToSpeech.QUEUE_FLUSH) {
+                result.success(0)
+                return
+            }
+        }
+        when (speak(text, focus, allowReconnect = allowRetry)) {
+            SpeakOutcome.RECONNECTING -> {
+                // One bounded retry after the reconnect's init callback.
+                synchronized(this@FlutterTtsPlugin) {
+                    pendingMethodCalls.add(
+                        Runnable { handleSpeakCall(call, result, allowRetry = false) }
+                    )
+                }
+            }
+            SpeakOutcome.FAILED -> result.success(0)
+            SpeakOutcome.ENQUEUED -> {
+                // Only use await speak completion if queueMode is set to QUEUE_FLUSH
+                if (awaitSpeakCompletion && queueMode == TextToSpeech.QUEUE_FLUSH) {
+                    speaking = true
+                    speakResult = result
+                } else {
+                    result.success(1)
+                }
+            }
+        }
+    }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
         // If TTS is still loading
@@ -284,46 +358,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
             }
         }
         when (call.method) {
-            "speak" -> {
-                var text: String = call.argument("text")!!
-                val focus: Boolean = call.argument("focus")!!
-                if (pauseText == null) {
-                    pauseText = text
-                    currentText = pauseText!!
-                }
-                if (isPaused) {
-                    // Ensure the text hasn't changed
-                    if (currentText == text) {
-                        text = pauseText!!
-                    } else {
-                        pauseText = text
-                        currentText = pauseText!!
-                        lastProgress = 0
-                    }
-                }
-                if (speaking) {
-                    // If TTS is set to queue mode, allow the utterance to be queued up rather than discarded
-                    if (queueMode == TextToSpeech.QUEUE_FLUSH) {
-                        result.success(0)
-                        return
-                    }
-                }
-                val b = speak(text, focus)
-                if (!b) {
-                    synchronized(this@FlutterTtsPlugin) {
-                        val suspendedCall = Runnable { onMethodCall(call, result) }
-                        pendingMethodCalls.add(suspendedCall)
-                    }
-                    return
-                }
-                // Only use await speak completion if queueMode is set to QUEUE_FLUSH
-                if (awaitSpeakCompletion && queueMode == TextToSpeech.QUEUE_FLUSH) {
-                    speaking = true
-                    speakResult = result
-                } else {
-                    result.success(1)
-                }
-            }
+            "speak" -> handleSpeakCall(call, result, allowRetry = true)
 
             "awaitSpeakCompletion" -> {
                 awaitSpeakCompletion = java.lang.Boolean.parseBoolean(call.arguments.toString())
@@ -348,7 +383,10 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                 }
                 val fileName: String? = call.argument("fileName")
                 val isFullPath: Boolean? = call.argument("isFullPath")
-                synthesizeToFile(text!!, fileName!!, isFullPath!!)
+                if (!synthesizeToFile(text!!, fileName!!, isFullPath!!)) {
+                    result.success(0)
+                    return
+                }
                 if (awaitSynthCompletion) {
                     synth = true
                     synthResult = result
@@ -432,6 +470,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
             "setSilence" -> {
                 val silencems: String = call.arguments.toString()
                 this.silencems = silencems.toInt()
+                result.success(1)
             }
 
             "setSharedInstance" -> result.success(1)
@@ -661,29 +700,43 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
         result.success(data)
     }
 
-    private fun speak(text: String, focus: Boolean): Boolean {
-        val uuid: String = UUID.randomUUID().toString()
-        utterances[uuid] = text
-        return if (ismServiceConnectionUsable(tts)) {
-            if(focus){
-                requestAudioFocus()
+    private fun speak(text: String, focus: Boolean, allowReconnect: Boolean): SpeakOutcome {
+        if (!ismServiceConnectionUsable(tts)) {
+            if (!allowReconnect) {
+                return SpeakOutcome.FAILED
             }
-
-            if (silencems > 0) {
-                tts!!.playSilentUtterance(
-                    silencems.toLong(),
-                    TextToSpeech.QUEUE_FLUSH,
-                    SILENCE_PREFIX + uuid
-                )
-                tts!!.speak(text, TextToSpeech.QUEUE_ADD, bundle, uuid) == 0
-            } else {
-                tts!!.speak(text, queueMode, bundle, uuid) == 0
-            }
-        } else {
             ttsStatus = null
             tts = TextToSpeech(context, onInitListenerWithoutCallback, selectedEngine)
-            false
+            return SpeakOutcome.RECONNECTING
         }
+        val uuid: String = UUID.randomUUID().toString()
+        utterances[uuid] = text
+        if (focus) {
+            requestAudioFocus()
+        }
+
+        val enqueueResult = if (silencems > 0) {
+            val silenceResult = tts!!.playSilentUtterance(
+                silencems.toLong(),
+                TextToSpeech.QUEUE_FLUSH,
+                SILENCE_PREFIX + uuid
+            )
+            if (silenceResult == TextToSpeech.SUCCESS) {
+                tts!!.speak(text, TextToSpeech.QUEUE_ADD, bundle, uuid)
+            } else {
+                silenceResult
+            }
+        } else {
+            tts!!.speak(text, queueMode, bundle, uuid)
+        }
+        if (enqueueResult != TextToSpeech.SUCCESS) {
+            // Android rejected enqueueing: the engine will never call a
+            // completion callback for this utterance.
+            utterances.remove(uuid)
+            if (focus) releaseAudioFocus()
+            return SpeakOutcome.FAILED
+        }
+        return SpeakOutcome.ENQUEUED
     }
 
     private fun stop() {
@@ -695,22 +748,34 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
     private val maxSpeechInputLength: Int
         get() = TextToSpeech.getMaxSpeechInputLength()
 
-    private fun closeParcelFileDescriptor(isError: Boolean)  {
-        if (this.parcelFileDescriptor != null)  {
-            if (isError) {
-                this.parcelFileDescriptor!!.closeWithError("Error synthesizing TTS to file")
-            } else {
-                this.parcelFileDescriptor!!.close()
+    private fun cleanupSynthOutput(utteranceId: String, isError: Boolean) {
+        val descriptor = parcelFileDescriptors.remove(utteranceId)
+        if (descriptor != null) {
+            try {
+                if (isError) {
+                    descriptor.closeWithError("Error synthesizing TTS to file")
+                } else {
+                    descriptor.close()
+                }
+            } catch (e: Exception) {
+            }
+        }
+        val uri = synthUris.remove(utteranceId)
+        if (isError && uri != null) {
+            try {
+                context?.contentResolver?.delete(uri, null, null)
+            } catch (e: Exception) {
             }
         }
     }
 
-    private fun synthesizeToFile(text: String, fileName: String, isFullPath: Boolean) {
+    private fun synthesizeToFile(text: String, fileName: String, isFullPath: Boolean): Boolean {
         val fullPath: String
         val uuid: String = UUID.randomUUID().toString()
+        val utteranceId = SYNTHESIZE_TO_FILE_PREFIX + uuid
         bundle!!.putString(
             TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID,
-            SYNTHESIZE_TO_FILE_PREFIX + uuid
+            utteranceId
         )
 
         val result: Int =
@@ -718,7 +783,7 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                 val file = File(fileName)
                 fullPath = file.path
 
-                tts!!.synthesizeToFile(text, bundle!!, file!!, SYNTHESIZE_TO_FILE_PREFIX + uuid)
+                tts!!.synthesizeToFile(text, bundle!!, file, utteranceId)
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val resolver = this.context?.contentResolver
                 val contentValues = ContentValues().apply {
@@ -727,22 +792,39 @@ class FlutterTtsPlugin : MethodCallHandler, FlutterPlugin {
                     put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC)
                 }
                 val uri = resolver?.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, contentValues)
-                this.parcelFileDescriptor = resolver?.openFileDescriptor(uri!!, "rw")
-                fullPath = uri?.path + File.separatorChar + fileName
+                if (resolver == null || uri == null) {
+                    Log.d(tag, "Failed creating MediaStore entry : $fileName")
+                    return false
+                }
+                val descriptor = resolver.openFileDescriptor(uri, "rw")
+                if (descriptor == null) {
+                    try {
+                        resolver.delete(uri, null, null)
+                    } catch (e: Exception) {
+                    }
+                    Log.d(tag, "Failed opening output file : $fileName")
+                    return false
+                }
+                parcelFileDescriptors[utteranceId] = descriptor
+                synthUris[utteranceId] = uri
+                fullPath = uri.path + File.separatorChar + fileName
 
-                tts!!.synthesizeToFile(text, bundle!!, parcelFileDescriptor!!, SYNTHESIZE_TO_FILE_PREFIX + uuid)
+                tts!!.synthesizeToFile(text, bundle!!, descriptor, utteranceId)
             } else {
                 val musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
                 val file = File(musicDir, fileName)
                 fullPath = file.path
 
-                tts!!.synthesizeToFile(text, bundle!!, file!!, SYNTHESIZE_TO_FILE_PREFIX + uuid)
+                tts!!.synthesizeToFile(text, bundle!!, file, utteranceId)
             }
 
         if (result == TextToSpeech.SUCCESS) {
             Log.d(tag, "Successfully created file : $fullPath")
+            return true
         } else {
+            cleanupSynthOutput(utteranceId, true)
             Log.d(tag, "Failed creating file : $fullPath")
+            return false
         }
     }
 

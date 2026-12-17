@@ -1,5 +1,5 @@
 name: flutter_inappwebview_windows
-description: Windows implementation of the flutter_inappwebview plugin.
+description: Dart API compatibility shim for flutter_inappwebview on Windows; registers no native Windows handlers, so Windows callers must use desktop_webview_window (#122).
 version: 0.6.0
 homepage: https://inappwebview.dev/
 

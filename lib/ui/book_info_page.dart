@@ -318,6 +318,15 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                             );
                           }
                           ref.invalidate(myLibraryProvider);
+                        } else if (mirrors != null && context.mounted) {
+                          // The page closed without a link (e.g. Done
+                          // clicked before capture): say so like Manual
+                          // Download instead of silently doing nothing.
+                          showSnackBar(
+                            context: context,
+                            message: AppLocalizations.of(context)
+                                .downloadLinksFailed,
+                          );
                         }
                       } else {
                         // Other platforms (or fast download on Linux): use background fetch
