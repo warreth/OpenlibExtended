@@ -69,7 +69,7 @@ void main() {
       final title = arb['annaShutdownTitle'] as String;
       final body = arb['annaShutdownBody'] as String;
       expect(title, contains("Anna's Archive"), reason: locale);
-      expect(title, contains('😢'), reason: locale);
+      expect(title, isNot(contains('😢')), reason: '$locale heading must stay emoji-free');
       expect(body, contains('Library Genesis'), reason: locale);
       expect(body, contains('Z-Library'), reason: locale);
       expect(body, contains('WeLib'), reason: locale);
@@ -181,7 +181,7 @@ void main() {
     expect(zh.settingsTitle, '设置');
     expect(zh.cancel, '取消');
     expect(zh.readerForFormat('PDF'), 'PDF 阅读器');
-    expect(zh.annaShutdownTitle, "Anna's Archive 已关闭 😢");
+    expect(zh.annaShutdownTitle, "Anna's Archive 已关闭");
     expect(zh.annaShutdownBody, contains('Library Genesis (LibGen)'));
     expect(zh.aboutDescription, contains('Z-Library'));
   });

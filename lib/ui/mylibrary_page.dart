@@ -4,7 +4,6 @@ import 'package:openlib/l10n/app_localizations.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 // Project imports:
 import 'package:openlib/services/files.dart' show syncLibraryWithDisk;
@@ -16,7 +15,7 @@ import 'package:openlib/ui/components/book_card_widget.dart';
 import 'package:openlib/ui/components/book_manage_sheet.dart';
 import 'package:openlib/ui/components/error_widget.dart';
 import 'package:openlib/ui/components/page_title_widget.dart';
-import 'package:openlib/ui/extensions.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 import 'package:openlib/ui/mybook_page.dart';
 
 class MyLibraryPage extends ConsumerStatefulWidget {
@@ -108,20 +107,22 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
 
   // Builds the title row with sort button and optional refresh for desktop
   Widget _buildTitleWithRefresh(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final sortMode = ref.watch(librarySortModeProvider);
     return Padding(
-      padding: const EdgeInsets.only(left: 5, right: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          TitleText(AppLocalizations.of(context).navMyLibrary),
+          Expanded(child: TitleText(l10n.navMyLibrary)),
           Row(
             children: [
               PopupMenuButton<LibrarySortMode>(
-                tooltip: AppLocalizations.of(context).sortLibrary,
+                tooltip: l10n.sortLibrary,
                 icon: Icon(
-                  Icons.sort,
-                  color: Theme.of(context).colorScheme.secondary,
+                  Icons.sort_rounded,
+                  color: scheme.onSurfaceVariant,
                 ),
                 initialValue: sortMode,
                 onSelected: _persistSortMode,
@@ -132,9 +133,8 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
                       child: Row(
                         children: [
                           if (mode == sortMode)
-                            Icon(Icons.check,
-                                size: 18,
-                                color: Theme.of(context).colorScheme.secondary)
+                            Icon(Icons.check_rounded,
+                                size: 18, color: scheme.secondary)
                           else
                             const SizedBox(width: 18),
                           const SizedBox(width: 8),
@@ -147,19 +147,19 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
               if (PlatformUtils.isDesktop)
                 IconButton(
                   onPressed: _isRefreshing ? null : _refreshLibrary,
-                  tooltip: "Sync library with storage folder",
+                  tooltip: l10n.syncLibraryTooltip,
                   icon: _isRefreshing
                       ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Theme.of(context).colorScheme.secondary,
+                            color: scheme.secondary,
                           ),
                         )
                       : Icon(
-                          Icons.sync,
-                          color: Theme.of(context).colorScheme.secondary,
+                          Icons.sync_rounded,
+                          color: scheme.onSurfaceVariant,
                         ),
                 ),
             ],
@@ -172,32 +172,29 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
   /// Metadata search box: filters the library by title, author,
   /// publisher or the info line (year, language) as you type.
   Widget _buildSearchField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final query = ref.watch(librarySearchQueryProvider);
     return Padding(
-      padding: const EdgeInsets.only(left: 5, right: 5, top: 4),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       child: TextField(
         controller: _searchController,
         showCursor: true,
         cursorColor: Theme.of(context).colorScheme.secondary,
+        textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           isDense: true,
-          hintText: AppLocalizations.of(context).searchLibraryHint,
-          hintStyle: const TextStyle(
-              color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 11),
-          prefixIcon: const Icon(Icons.search, size: 20),
-          enabledBorder: const OutlineInputBorder(
-            borderSide: BorderSide(color: Colors.grey, width: 1.5),
-            borderRadius: BorderRadius.all(Radius.circular(50)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderSide: BorderSide(
-                color: Theme.of(context).colorScheme.tertiary, width: 2),
-            borderRadius: const BorderRadius.all(Radius.circular(50)),
-          ),
-        ),
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.tertiary,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
+          hintText: l10n.searchLibraryHint,
+          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+          suffixIcon: query.isNotEmpty
+              ? IconButton(
+                  tooltip: l10n.clearSearchTooltip,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  onPressed: () {
+                    _searchController.clear();
+                    ref.read(librarySearchQueryProvider.notifier).state = '';
+                  },
+                )
+              : null,
         ),
         onChanged: (value) =>
             ref.read(librarySearchQueryProvider.notifier).state = value,
@@ -216,9 +213,9 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
     Widget statusChip(String label, ReadingStatus? value) {
       final selected = statusFilter == value;
       return Padding(
-        padding: const EdgeInsets.only(right: 6),
+        padding: const EdgeInsets.only(right: 8),
         child: FilterChip(
-          label: Text(label, style: const TextStyle(fontSize: 11)),
+          label: Text(label),
           selected: selected,
           showCheckmark: false,
           onSelected: (_) {
@@ -230,19 +227,24 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
     }
 
     return SizedBox(
-      height: 44,
+      height: 46,
       child: ListView(
         scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         children: [
           statusChip(l10n.statusUnread, ReadingStatus.unread),
           statusChip(l10n.statusInProgress, ReadingStatus.inProgress),
           statusChip(l10n.statusCompleted, ReadingStatus.completed),
           for (final tag in allTags)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
-                label: Text(tag, style: const TextStyle(fontSize: 11)),
-                avatar: const Icon(Icons.label, size: 13),
+                label: Text(tag),
+                avatar: Icon(
+                  Icons.label_outline_rounded,
+                  size: 16,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 selected: tagFilter.contains(tag),
                 showCheckmark: false,
                 onSelected: (selected) {
@@ -273,24 +275,24 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final libraryBooks = ref.watch(libraryBooksProvider);
     return Column(
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         _buildTitleWithRefresh(context),
         Expanded(
-            child: libraryBooks.when(
-          data: (data) {
-            final organized = ref.watch(organizedLibraryProvider);
-            final anyFilterActive =
-                ref.watch(libraryTagFilterProvider).isNotEmpty ||
-                    ref.watch(libraryStatusFilterProvider) != null ||
-                    ref.watch(librarySearchQueryProvider).trim().isNotEmpty;
-            if (data.isNotEmpty) {
-              return RefreshIndicator(
-                onRefresh: () => _refreshLibrary(),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 5, right: 5, top: 10),
+          child: libraryBooks.when(
+            data: (data) {
+              final organized = ref.watch(organizedLibraryProvider);
+              final anyFilterActive =
+                  ref.watch(libraryTagFilterProvider).isNotEmpty ||
+                      ref.watch(libraryStatusFilterProvider) != null ||
+                      ref.watch(librarySearchQueryProvider).trim().isNotEmpty;
+              if (data.isNotEmpty) {
+                return RefreshIndicator(
+                  onRefresh: () => _refreshLibrary(),
                   child: CustomScrollView(
                     controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -301,44 +303,40 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
                       ),
                       if (data.length > 1 || anyFilterActive)
                         SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 5, right: 5),
-                            child: _buildFilterChips(context),
-                          ),
+                          child: _buildFilterChips(context),
                         ),
                       if (organized.isEmpty && anyFilterActive)
-                        const SliverToBoxAdapter(
+                        SliverToBoxAdapter(
                           child: Padding(
-                            padding: EdgeInsets.all(24),
-                            child: Center(
-                              child: Text(
-                                "No books match the current filters",
-                                style:
-                                    TextStyle(color: Colors.grey, fontSize: 13),
-                              ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 16),
+                            child: AppEmptyState(
+                              icon: Icons.filter_alt_off_rounded,
+                              title: l10n.noBooksMatchFilters,
                             ),
                           ),
                         )
                       else
                         SliverPadding(
-                          padding:
-                              const EdgeInsets.only(left: 5, right: 5, top: 10),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                           sliver: SliverList(
                             delegate: SliverChildListDelegate(organized
                                 .map((i) => BookInfoCard(
-                                    title: i.title,
-                                    author: i.author,
-                                    publisher: i.book.publisher ?? "",
-                                    thumbnail: i.book.thumbnail,
-                                    info: i.book.info,
-                                    link: i.book.link,
-                                    onClick: () {
-                                      Navigator.push(context, MaterialPageRoute(
-                                          builder: (BuildContext context) {
-                                        return BookPage(id: i.id);
-                                      }));
-                                    },
-                                    onLongPress: () => _openBookSheet(i)))
+                                      title: i.title,
+                                      author: i.author,
+                                      publisher: i.book.publisher ?? "",
+                                      thumbnail: i.book.thumbnail,
+                                      info: i.book.info,
+                                      link: i.book.link,
+                                      onClick: () {
+                                        Navigator.push(context,
+                                            MaterialPageRoute(builder:
+                                                (BuildContext context) {
+                                          return BookPage(id: i.id);
+                                        }));
+                                      },
+                                      onLongPress: () => _openBookSheet(i),
+                                    ))
                                 .toList()),
                           ),
                         ),
@@ -354,110 +352,82 @@ class _MyLibraryPageState extends ConsumerState<MyLibraryPage> {
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
+                                        color: scheme.secondary,
                                       ),
                                     )
                                   : Text(
-                                      "Scroll down to sync library",
-                                      style: TextStyle(
-                                        color: Colors.grey[500],
-                                        fontSize: 12,
-                                      ),
+                                      l10n.scrollToSyncHint,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
                                     ),
                             ),
                           ),
                         ),
                     ],
                   ),
-                ),
-              );
-            } else {
-              return RefreshIndicator(
-                onRefresh: () => _refreshLibrary(),
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: MediaQuery.of(context).size.height * 0.7,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const ActiveDownloadsWidget(),
-                        // Add refresh button for desktop when library is empty
-                        if (PlatformUtils.isDesktop)
+                );
+              } else {
+                return RefreshIndicator(
+                  onRefresh: () => _refreshLibrary(),
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: MediaQuery.of(context).size.height * 0.7,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const ActiveDownloadsWidget(),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 20),
-                            child: Center(
-                              child: IconButton(
-                                onPressed:
-                                    _isRefreshing ? null : _refreshLibrary,
-                                icon: _isRefreshing
-                                    ? SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .secondary,
-                                        ),
-                                      )
-                                    : Icon(
-                                        Icons.refresh,
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .secondary,
-                                      ),
-                              ),
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: AppEmptyState(
+                              icon: Icons.local_library_outlined,
+                              title: l10n.myLibraryEmptyTitle,
+                              message: l10n.myLibraryEmptyMessage,
+                              action: PlatformUtils.isDesktop
+                                  ? OutlinedButton.icon(
+                                      onPressed: _isRefreshing
+                                          ? null
+                                          : _refreshLibrary,
+                                      icon: _isRefreshing
+                                          ? SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: scheme.secondary,
+                                              ),
+                                            )
+                                          : const Icon(Icons.refresh_rounded,
+                                              size: 18),
+                                      label: Text(l10n.refreshLibraryTooltip),
+                                    )
+                                  : null,
                             ),
                           ),
-                        SizedBox(
-                          width: 200,
-                          child: SvgPicture.asset(
-                            'assets/empty_mylib.svg',
-                            width: 200,
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 30,
-                        ),
-                        Text(
-                          "My Library Is Empty!",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: "#4D4D4D".toColor(),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        )
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            }
-          },
-          error: (error, _) {
-            return CustomErrorWidget(
-                error: error, stackTrace: StackTrace.empty);
-          },
-          loading: () {
-            return Center(
-                child: SizedBox(
-              width: 25,
-              height: 25,
-              child: CircularProgressIndicator(
-                color: Theme.of(context).colorScheme.secondary,
-              ),
-            ));
-          },
-        )),
+                );
+              }
+            },
+            error: (error, _) {
+              return CustomErrorWidget(
+                  error: error, stackTrace: StackTrace.empty);
+            },
+            loading: () {
+              return const AppLoadingState();
+            },
+          ),
+        ),
       ],
     );
   }

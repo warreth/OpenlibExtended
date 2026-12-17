@@ -10,6 +10,7 @@ import 'package:yaml/yaml.dart';
 import 'package:openlib/l10n/app_localizations.dart';
 import 'package:openlib/ui/components/page_title_widget.dart';
 import 'package:openlib/ui/components/snack_bar_widget.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -36,106 +37,142 @@ class _AboutPageState extends State<AboutPage> {
         _version = version;
       });
     } catch (e) {
-      setState(() {
-        _version = AppLocalizations.of(context).unknown;
-      });
+      if (mounted) {
+        setState(() {
+          _version = AppLocalizations.of(context).unknown;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
         title: Text(l10n.appTitle),
-        titleTextStyle: Theme.of(context).textTheme.displayLarge,
       ),
       body: SingleChildScrollView(
         scrollDirection: Axis.vertical,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 5, right: 5, top: 10),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TitleText(l10n.about),
-              Padding(
-                padding: const EdgeInsets.only(
-                    left: 7, right: 7, top: 13, bottom: 10),
-                child: Text(
-                  l10n.aboutDescription,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold),
-                ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TitleText(l10n.about),
+                  AppCard(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.aboutDescription,
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          l10n.aboutForkNote,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            height: 1.45,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.aboutOriginalNote,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  AppCard(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: scheme.secondary.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(Icons.info_outline_rounded,
+                              size: 20, color: scheme.secondary),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.version,
+                                style: textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _version.isEmpty ? l10n.loading : _version,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SectionLabel(l10n.github),
+                  const SizedBox(height: 8),
+                  AppCard(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                    child: Column(
+                      children: [
+                        _UrlText(
+                            text: l10n.thisForkByWarreth,
+                            url: 'https://github.com/warreth/OpenlibExtended'),
+                        Divider(height: 1, color: scheme.outlineVariant),
+                        _UrlText(
+                            text: l10n.reportAnIssue,
+                            url:
+                                'https://github.com/warreth/OpenlibExtended/issues'),
+                        Divider(height: 1, color: scheme.outlineVariant),
+                        _UrlText(
+                            text: l10n.originalProject,
+                            url: 'https://github.com/dstark5/Openlib'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  SectionLabel(l10n.licence),
+                  const SizedBox(height: 8),
+                  AppCard(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                    child: _UrlText(
+                        text: l10n.gplLicense,
+                        url: 'https://www.gnu.org/licenses/gpl-3.0.en.html'),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(left: 7, right: 7, top: 10),
-                child: Text(
-                  l10n.aboutForkNote,
-                  style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.grey),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 7, right: 7, top: 5),
-                child: Text(
-                  l10n.aboutOriginalNote,
-                  style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.grey),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 7, right: 7, top: 15),
-                child: Text(
-                  l10n.version,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.bold),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 7, right: 7, top: 5),
-                child: Text(
-                  _version.isEmpty ? l10n.loading : _version,
-                  style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 7, right: 7, top: 15),
-                child: Text(
-                  l10n.github,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.bold),
-                ),
-              ),
-              _UrlText(
-                  text: l10n.thisForkByWarreth,
-                  url: 'https://github.com/warreth/OpenlibExtended'),
-              _UrlText(
-                  text: l10n.reportAnIssue,
-                  url: 'https://github.com/warreth/OpenlibExtended/issues'),
-              _UrlText(
-                  text: l10n.originalProject,
-                  url: 'https://github.com/dstark5/Openlib'),
-              Padding(
-                padding: const EdgeInsets.only(left: 7, right: 7, top: 15),
-                child: Text(
-                  l10n.licence,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.bold),
-                ),
-              ),
-              _UrlText(
-                  text: l10n.gplLicense,
-                  url: 'https://www.gnu.org/licenses/gpl-3.0.en.html'),
-            ],
+            ),
           ),
         ),
       ),
@@ -150,37 +187,37 @@ class _UrlText extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 7, right: 7, top: 5),
-      child: InkWell(
-        onTap: () async {
-          final l10n = AppLocalizations.of(context);
-          final Uri uri = Uri.parse(url);
-          if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-            final message = l10n.couldNotLaunch('$uri');
-            // ignore: use_build_context_synchronously
-            showSnackBar(context: context, message: message);
-          }
-        },
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: () async {
+        final l10n = AppLocalizations.of(context);
+        final Uri uri = Uri.parse(url);
+        if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+          final message = l10n.couldNotLaunch('$uri');
+          // ignore: use_build_context_synchronously
+          showSnackBar(context: context, message: message);
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              text,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: Colors.blueAccent,
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.secondary,
+                    ),
               ),
             ),
-            const SizedBox(
-              width: 2,
+            const SizedBox(width: 6),
+            Icon(
+              Icons.open_in_new_rounded,
+              size: 16,
+              color: scheme.secondary,
             ),
-            const Icon(
-              Icons.launch,
-              size: 17,
-              color: Colors.blueAccent,
-            )
           ],
         ),
       ),

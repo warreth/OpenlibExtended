@@ -40,11 +40,14 @@ class FileOpenAndDeleteButtons extends ConsumerWidget {
           TextButton(
             style: TextButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.secondary,
-                textStyle: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: Theme.of(context).colorScheme.primary,
-                )),
+                foregroundColor: Theme.of(context).colorScheme.onSecondary,
+                minimumSize: const Size(44, 44),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                textStyle: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(fontSize: 13, fontWeight: FontWeight.w800)),
             onPressed: () async {
               final normalizedFormat = format.trim().toLowerCase();
               if (normalizedFormat == 'pdf') {
@@ -57,23 +60,25 @@ class FileOpenAndDeleteButtons extends ConsumerWidget {
                 await openCbrAndCbz(fileName: actualFileName, context: context);
               }
             },
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(17, 8, 17, 8),
-              child: Text(AppLocalizations.of(context).open),
-            ),
+            child: Text(AppLocalizations.of(context).open),
           ),
           const SizedBox(
             width: 10,
           ),
-          TextButton(
-            style: ButtonStyle(
-              shape: WidgetStateProperty.all(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(50.0),
-                  side: BorderSide(
-                      width: 3, color: Theme.of(context).colorScheme.secondary),
-                ),
-              ),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+              side: BorderSide(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .error
+                      .withValues(alpha: 0.5)),
+              minimumSize: const Size(44, 44),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              textStyle: Theme.of(context)
+                  .textTheme
+                  .labelLarge
+                  ?.copyWith(fontSize: 13, fontWeight: FontWeight.w800),
             ),
             onPressed: () {
               showDialog(
@@ -88,17 +93,7 @@ class FileOpenAndDeleteButtons extends ConsumerWidget {
                     );
                   });
             },
-            child: Padding(
-              padding: const EdgeInsets.all(5.3),
-              child: Text(
-                'Delete',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.tertiary,
-                ),
-              ),
-            ),
+            child: Text(AppLocalizations.of(context).delete),
           ),
         ],
       ),

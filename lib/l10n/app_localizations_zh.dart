@@ -768,9 +768,239 @@ class AppLocalizationsZh extends AppLocalizations {
   String get whatsNewFeatureCovers => '缺失的 LibGen 封面会从图书详情页获取。';
 
   @override
-  String get annaShutdownTitle => 'Anna\'s Archive 已关闭 😢';
+  String get annaShutdownTitle => 'Anna\'s Archive 已关闭';
 
   @override
   String get annaShutdownBody =>
       '已无法从 Anna\'s Archive 搜索和下载。Library Genesis (LibGen)、Z-Library 和 WeLib 仍可使用。';
+
+  @override
+  String get searchHint => '按书名、作者或 ISBN 搜索';
+
+  @override
+  String get searchEmptyQuery => '请输入书名、作者或 ISBN 进行搜索。';
+
+  @override
+  String get filterType => '类型';
+
+  @override
+  String get filterSortBy => '排序方式';
+
+  @override
+  String get filterFileType => '文件类型';
+
+  @override
+  String get filterYearPublished => '出版年份';
+
+  @override
+  String get clearFilters => '清除筛选';
+
+  @override
+  String get searchResultsEmptyHint => '请尝试其他拼写或选择其他搜索来源。';
+
+  @override
+  String get loadingResults => '正在搜索各图书馆...';
+
+  @override
+  String get myLibraryEmptyTitle => '你的书库为空';
+
+  @override
+  String get myLibraryEmptyMessage => '下载的书籍会显示在这里。搜索图书馆以找到你的第一本书。';
+
+  @override
+  String get noBooksMatchFilters => '没有书籍符合当前筛选条件';
+
+  @override
+  String get syncLibraryTooltip => '将书库与存储文件夹同步';
+
+  @override
+  String get refreshLibraryTooltip => '刷新书库';
+
+  @override
+  String get scrollToSyncHint => '向下滚动以同步书库';
+
+  @override
+  String get clearSearchTooltip => '清除搜索';
+
+  @override
+  String get storageLocationHint => '更改书籍保存位置';
+
+  @override
+  String get exportBackupTitle => '导出备份';
+
+  @override
+  String get exportBackupSubtitle => '将设置、书籍和实例保存到 JSON 文件';
+
+  @override
+  String get importBackupTitle => '导入备份';
+
+  @override
+  String get importBackupSubtitle => '从备份文件恢复（将替换当前数据）';
+
+  @override
+  String get welibProviderDescription => '受 Cloudflare 保护的搜索和开放书籍页面';
+
+  @override
+  String get backupShareText => 'OpenlibExtended 备份';
+
+  @override
+  String versionLabel(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get descriptionLabel => '简介';
+
+  @override
+  String get shareBook => '分享书籍';
+
+  @override
+  String get fastDownloadStartedBackground => '快速下载已在后台开始';
+
+  @override
+  String get openLinkFailed => '无法打开链接。';
+
+  @override
+  String get downloadsTitle => '下载';
+
+  @override
+  String get downloadQueued => '排队中';
+
+  @override
+  String get downloadFetchingMirrors => '正在获取镜像...';
+
+  @override
+  String get downloadFindingMirror => '正在查找镜像...';
+
+  @override
+  String get downloadDownloading => '正在下载';
+
+  @override
+  String get downloadPaused => '已暂停';
+
+  @override
+  String get downloadVerifying => '正在验证';
+
+  @override
+  String get downloadCompleted => '已完成';
+
+  @override
+  String get downloadFailed => '失败';
+
+  @override
+  String get downloadCancelled => '已取消';
+
+  @override
+  String get verify => '验证';
+
+  @override
+  String get downloadFailedDefault => '下载失败';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return '第 $current 步，共 $total 步';
+  }
+
+  @override
+  String get readerHelpTitle => '阅读器控制';
+
+  @override
+  String get readerHelpKeys => '方向键';
+
+  @override
+  String get readerHelpTapSides => '点击两侧';
+
+  @override
+  String get readerHelpKeysBody => '使用左/右方向键翻页';
+
+  @override
+  String get readerHelpTapSidesBody => '点击左/右边缘翻页';
+
+  @override
+  String get readerHelpZoom => '缩放';
+
+  @override
+  String get readerHelpZoomDesktop => '使用缩放控件';
+
+  @override
+  String get readerHelpZoomMobile => '双指缩放（PDF）';
+
+  @override
+  String get readerHelpMenu => '菜单';
+
+  @override
+  String get readerHelpMenuDesktop => '侧边栏中的目录';
+
+  @override
+  String get readerHelpMenuMobile => '点击中间或滑动打开菜单';
+
+  @override
+  String get whatToDo => '该怎么办';
+
+  @override
+  String get vpnHint => 'VPN 可帮助绕过地区限制并访问内容。';
+
+  @override
+  String get manualVerificationDialogBody => '该网站要求确认你是真人。我们将打开浏览器窗口供你完成验证。';
+
+  @override
+  String get manualVerificationDialogNote => '完成验证后，请返回应用并点击“重试”。';
+
+  @override
+  String get noContentAvailable => '没有可用内容';
+
+  @override
+  String responseTruncated(int count) {
+    return '...（已截断，共 $count 个字符）';
+  }
+
+  @override
+  String get mirrorsTitle => '镜像';
+
+  @override
+  String get automaticMirrorOrder => '自动镜像顺序';
+
+  @override
+  String get automaticMirrorOrderSubtitle => '优先最简单的保护，再选最快的。推荐。';
+
+  @override
+  String get manualMirrorOrderSubtitle => '手动：使用箭头设置你的顺序。';
+
+  @override
+  String get mirrorListUpToDate => '镜像列表已是最新';
+
+  @override
+  String mirrorListUpdated(int count) {
+    return '镜像列表已更新：$count 项更改';
+  }
+
+  @override
+  String get mirrorListUnavailable => '无法连接 open-slum.org，没有可用的镜像列表';
+
+  @override
+  String mirrorRefreshFailed(String error) {
+    return '刷新失败：$error';
+  }
+
+  @override
+  String get mirrorSourceNote =>
+      '镜像地址及其状态来自 open-slum.org 并自动刷新。标记为 DOWN 的镜像永远不会被访问。';
+
+  @override
+  String get moveUp => '上移';
+
+  @override
+  String get moveDown => '下移';
+
+  @override
+  String get noMirrorsReported => '未报告镜像';
+
+  @override
+  String get noMirrorsReportedSubtitle => 'open-slum.org 暂无记录或无法访问。';
+
+  @override
+  String get couldNotLoadMirrors => '无法加载镜像';
+
+  @override
+  String get emptyStateRetryHint => '请检查网络连接后重试。';
 }

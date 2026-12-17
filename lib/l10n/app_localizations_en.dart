@@ -197,7 +197,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get version => 'Version';
 
   @override
-  String get github => 'Github';
+  String get github => 'GitHub';
 
   @override
   String get thisForkByWarreth => 'This Fork (by warreth)';
@@ -790,9 +790,252 @@ class AppLocalizationsEn extends AppLocalizations {
       'Missing LibGen covers are fetched from the book\'s detail page.';
 
   @override
-  String get annaShutdownTitle => 'Anna\'s Archive has shut down 😢';
+  String get annaShutdownTitle => 'Anna\'s Archive has shut down';
 
   @override
   String get annaShutdownBody =>
       'Searching and downloading from Anna\'s Archive no longer works. Library Genesis (LibGen), Z-Library and WeLib still work.';
+
+  @override
+  String get searchHint => 'Search by title, author or ISBN';
+
+  @override
+  String get searchEmptyQuery => 'Enter a title, author or ISBN to search.';
+
+  @override
+  String get filterType => 'Type';
+
+  @override
+  String get filterSortBy => 'Sort by';
+
+  @override
+  String get filterFileType => 'File type';
+
+  @override
+  String get filterYearPublished => 'Year published';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get searchResultsEmptyHint =>
+      'Try a different spelling or choose another search source.';
+
+  @override
+  String get loadingResults => 'Searching the libraries...';
+
+  @override
+  String get myLibraryEmptyTitle => 'Your library is empty';
+
+  @override
+  String get myLibraryEmptyMessage =>
+      'Books you download will appear here. Search the libraries to find your first one.';
+
+  @override
+  String get noBooksMatchFilters => 'No books match the current filters';
+
+  @override
+  String get syncLibraryTooltip => 'Sync library with storage folder';
+
+  @override
+  String get refreshLibraryTooltip => 'Refresh library';
+
+  @override
+  String get scrollToSyncHint => 'Scroll down to sync library';
+
+  @override
+  String get clearSearchTooltip => 'Clear search';
+
+  @override
+  String get storageLocationHint => 'Change where books are saved';
+
+  @override
+  String get exportBackupTitle => 'Export Backup';
+
+  @override
+  String get exportBackupSubtitle =>
+      'Save settings, books and instances to a JSON file';
+
+  @override
+  String get importBackupTitle => 'Import Backup';
+
+  @override
+  String get importBackupSubtitle =>
+      'Restore from a backup file (replaces current data)';
+
+  @override
+  String get welibProviderDescription =>
+      'Cloudflare-gated search and open book pages';
+
+  @override
+  String get backupShareText => 'OpenlibExtended backup';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get shareBook => 'Share book';
+
+  @override
+  String get fastDownloadStartedBackground =>
+      'Fast download started in background';
+
+  @override
+  String get openLinkFailed => 'Could not open the link.';
+
+  @override
+  String get downloadsTitle => 'Downloads';
+
+  @override
+  String get downloadQueued => 'Queued';
+
+  @override
+  String get downloadFetchingMirrors => 'Getting mirrors...';
+
+  @override
+  String get downloadFindingMirror => 'Finding mirror...';
+
+  @override
+  String get downloadDownloading => 'Downloading';
+
+  @override
+  String get downloadPaused => 'Paused';
+
+  @override
+  String get downloadVerifying => 'Verifying';
+
+  @override
+  String get downloadCompleted => 'Completed';
+
+  @override
+  String get downloadFailed => 'Failed';
+
+  @override
+  String get downloadCancelled => 'Cancelled';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get downloadFailedDefault => 'Download failed';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get readerHelpTitle => 'Reader controls';
+
+  @override
+  String get readerHelpKeys => 'Arrow keys';
+
+  @override
+  String get readerHelpTapSides => 'Tap sides';
+
+  @override
+  String get readerHelpKeysBody => 'Use Left/Right arrows to turn pages';
+
+  @override
+  String get readerHelpTapSidesBody => 'Tap left/right edges to turn pages';
+
+  @override
+  String get readerHelpZoom => 'Zoom';
+
+  @override
+  String get readerHelpZoomDesktop => 'Use the zoom controls';
+
+  @override
+  String get readerHelpZoomMobile => 'Pinch to zoom (PDF)';
+
+  @override
+  String get readerHelpMenu => 'Menu';
+
+  @override
+  String get readerHelpMenuDesktop => 'Table of contents in the sidebar';
+
+  @override
+  String get readerHelpMenuMobile => 'Tap center or swipe for the menu';
+
+  @override
+  String get whatToDo => 'What to do';
+
+  @override
+  String get vpnHint =>
+      'A VPN can help bypass regional blocks and access the content.';
+
+  @override
+  String get manualVerificationDialogBody =>
+      'The site is asking you to verify that you\'re human. We\'ll open a browser window where you can complete the verification.';
+
+  @override
+  String get manualVerificationDialogNote =>
+      'Once you complete the verification, return to the app and tap \'Try Again\'.';
+
+  @override
+  String get noContentAvailable => 'No content available';
+
+  @override
+  String responseTruncated(int count) {
+    return '... (truncated, $count total characters)';
+  }
+
+  @override
+  String get mirrorsTitle => 'Mirrors';
+
+  @override
+  String get automaticMirrorOrder => 'Automatic mirror order';
+
+  @override
+  String get automaticMirrorOrderSubtitle =>
+      'Easiest protection first, then fastest. Recommended.';
+
+  @override
+  String get manualMirrorOrderSubtitle =>
+      'Manual: use the arrows to set your own order.';
+
+  @override
+  String get mirrorListUpToDate => 'Mirror list is up to date';
+
+  @override
+  String mirrorListUpdated(int count) {
+    return 'Mirror list updated: $count change(s)';
+  }
+
+  @override
+  String get mirrorListUnavailable =>
+      'Could not reach open-slum.org - no mirror list available';
+
+  @override
+  String mirrorRefreshFailed(String error) {
+    return 'Refresh failed: $error';
+  }
+
+  @override
+  String get mirrorSourceNote =>
+      'Mirror addresses and their status come from open-slum.org and refresh automatically. A mirror reported DOWN is never contacted.';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get noMirrorsReported => 'No mirrors reported';
+
+  @override
+  String get noMirrorsReportedSubtitle =>
+      'open-slum.org has no entry (yet) or could not be reached.';
+
+  @override
+  String get couldNotLoadMirrors => 'Could not load mirrors';
+
+  @override
+  String get emptyStateRetryHint => 'Check your connection and try again.';
 }

@@ -11,6 +11,7 @@ import 'package:openlib/main.dart' show MainScreen;
 import 'package:openlib/services/instance_manager.dart';
 import 'package:openlib/services/search_manager.dart';
 import 'package:openlib/services/update_checker.dart';
+import 'package:openlib/ui/themes.dart';
 
 /// Shown once after an app upgrade (not on first install): what's
 /// new, plus a tab that offers re-syncing the stored mirror list
@@ -20,7 +21,8 @@ import 'package:openlib/services/update_checker.dart';
 /// running version (rendered as markdown, matching what the release
 /// page shows) and falls back to short built-in notes offline.
 class WhatsNewPage extends ConsumerStatefulWidget {
-  const WhatsNewPage({super.key, required this.fromVersion, required this.toVersion});
+  const WhatsNewPage(
+      {super.key, required this.fromVersion, required this.toVersion});
 
   /// Version the user upgraded from ('' when unknown).
   final String fromVersion;
@@ -34,7 +36,8 @@ class WhatsNewPage extends ConsumerStatefulWidget {
 
 class _WhatsNewPageState extends ConsumerState<WhatsNewPage>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabController = TabController(length: 2, vsync: this);
+  late final TabController _tabController =
+      TabController(length: 2, vsync: this);
 
   bool _instancesUpdated = false;
   List<String> _changes = const [];
@@ -87,72 +90,90 @@ class _WhatsNewPageState extends ConsumerState<WhatsNewPage>
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
+    final scheme = theme.colorScheme;
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 28, 20, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 28, 20, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.upgrade_rounded,
-                          size: 34, color: theme.colorScheme.secondary),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.whatsNewTitle(widget.toVersion),
-                          style: theme.textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: scheme.secondary.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(Icons.upgrade_rounded,
+                                size: 24, color: scheme.secondary),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.whatsNewTitle(widget.toVersion),
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.whatsNewIntro,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant, height: 1.4)),
+                    ],
+                  ),
+                ),
+                TabBar(
+                  controller: _tabController,
+                  labelColor: scheme.secondary,
+                  unselectedLabelColor: scheme.onSurfaceVariant,
+                  labelStyle: theme.textTheme.labelLarge,
+                  indicatorColor: scheme.secondary,
+                  indicatorSize: TabBarIndicatorSize.label,
+                  dividerColor: scheme.outlineVariant,
+                  tabs: [
+                    Tab(text: l10n.whatsNewTabFeatures),
+                    Tab(text: l10n.whatsNewTabSources),
+                  ],
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _FeaturesTab(releaseNotes: _releaseNotes ?? ''),
+                      _SourcesTab(
+                        updated: _instancesUpdated,
+                        updating: _updating,
+                        changes: _changes,
+                        onUpdate: _updateInstances,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(l10n.whatsNewIntro,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                ],
-              ),
-            ),
-            TabBar(
-              controller: _tabController,
-              labelColor: theme.colorScheme.secondary,
-              indicatorColor: theme.colorScheme.secondary,
-              tabs: [
-                Tab(text: l10n.whatsNewTabFeatures),
-                Tab(text: l10n.whatsNewTabSources),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                  child: FilledButton(
+                    onPressed: _continue,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(l10n.whatsNewContinue),
+                    ),
+                  ),
+                ),
               ],
             ),
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _FeaturesTab(releaseNotes: _releaseNotes ?? ''),
-                  _SourcesTab(
-                    updated: _instancesUpdated,
-                    updating: _updating,
-                    changes: _changes,
-                    onUpdate: _updateInstances,
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: FilledButton(
-                onPressed: _continue,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(l10n.whatsNewContinue),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -182,8 +203,7 @@ class _FeaturesTab extends ConsumerWidget {
         styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
           h2: theme.textTheme.titleMedium
               ?.copyWith(fontWeight: FontWeight.bold),
-          h3: theme.textTheme.titleSmall
-              ?.copyWith(fontWeight: FontWeight.bold),
+          h3: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
           p: theme.textTheme.bodyMedium
               ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           listBullet: theme.textTheme.bodyMedium
@@ -204,18 +224,26 @@ class _FeaturesTab extends ConsumerWidget {
       children: [
         for (final (icon, text) in notes)
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 22, color: theme.colorScheme.secondary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(text,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
-                ),
-              ],
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: theme.colorScheme.outlineVariant),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, size: 22, color: theme.colorScheme.secondary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(text,
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(color: theme.colorScheme.onSurface)),
+                  ),
+                ],
+              ),
             ),
           ),
       ],
@@ -245,18 +273,18 @@ class _SourcesTab extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       children: [
         Text(l10n.whatsNewProvidersHint,
-            style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant)),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 16),
         if (updated) ...[
           Row(
             children: [
               Icon(Icons.check_circle_rounded,
-                  color: Colors.green.shade600, size: 20),
+                  color: context.successColor, size: 20),
               const SizedBox(width: 8),
               Text(l10n.whatsNewInstancesUpdated,
                   style: theme.textTheme.bodyMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
+                      ?.copyWith(fontWeight: FontWeight.w800)),
             ],
           ),
           if (changes.isNotEmpty) ...[
@@ -265,8 +293,8 @@ class _SourcesTab extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 28, bottom: 4),
                 child: Text(change,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               ),
           ],
         ] else

@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Project imports:
 import 'package:openlib/state/state.dart'
     show checkIdExists, resultCoverProvider;
-import 'package:openlib/ui/extensions.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 
 // Extract file type from book info string
 String? getFileType(String? info) {
@@ -66,8 +66,11 @@ class BookInfoCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    String? fileType = getFileType(info);
-    String? language = getLanguage(info);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context);
+    final String? fileType = getFileType(info);
+    final String? language = getLanguage(info);
 
     // Check if book is downloaded (only if md5 is provided)
     final isDownloaded = md5 != null
@@ -81,202 +84,161 @@ class BookInfoCard extends ConsumerWidget {
         hasThumbnail ? null : ref.watch(resultCoverProvider(link)).valueOrNull;
     final coverUrl = hasThumbnail ? thumbnail : lazyCover;
 
-    return InkWell(
-      onTap: onClick,
-      onLongPress: onLongPress,
-      child: Container(
-        width: double.infinity,
-        height: 140,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
-          color: Theme.of(context).colorScheme.tertiaryContainer,
+    final fallback = Container(
+      color: scheme.surfaceContainerHighest,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.auto_stories_rounded,
+        color: scheme.onSurfaceVariant,
+        size: 30,
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
-        margin: const EdgeInsets.only(bottom: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            // Book thumbnail with download indicator
-            Stack(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onClick,
+          onLongPress: onLongPress,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                CachedNetworkImage(
-                  height: 140,
-                  width: 90,
-                  imageUrl: coverUrl ?? "",
-                  // libgen mirrors serve /covers/ only with a same-host
-                  // ads.php Referer; without it the response is 200 but
-                  // empty. The host comes from the cover URL itself, so
-                  // no mirror address is baked into the app.
-                  httpHeaders: _coverHeaders(coverUrl),
-                  imageBuilder: (context, imageProvider) => Container(
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(Radius.circular(5)),
-                      image: DecorationImage(
-                        image: imageProvider,
-                        fit: BoxFit.fill,
-                      ),
-                    ),
+                // Book thumbnail with download indicator
+                SizedBox(
+                  width: 92,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (coverUrl == null || coverUrl.isEmpty)
+                        fallback
+                      else
+                        CachedNetworkImage(
+                          imageUrl: coverUrl,
+                          // libgen mirrors serve /covers/ only with a
+                          // same-host ads.php Referer; without it the
+                          // response is 200 but empty. The host comes
+                          // from the cover URL itself, so no mirror
+                          // address is baked into the app.
+                          httpHeaders: _coverHeaders(coverUrl),
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => fallback,
+                          errorWidget: (context, url, error) => fallback,
+                        ),
+                      if (isDownloaded.valueOrNull == true)
+                        Positioned(
+                          top: 6,
+                          right: 6,
+                          child: Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? scheme.inversePrimary
+                                  : const Color(0xFF1D6B3E),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.check_rounded,
+                              color: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? scheme.onPrimary
+                                  : Colors.white,
+                              size: 14,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  placeholder: (context, url) => Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                      color: "#F8C0C8".toColor(),
-                    ),
-                    height: 140,
-                    width: 90,
-                  ),
-                  errorWidget: (context, url, error) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: "#F8C0C8".toColor(),
-                      ),
-                      height: 140,
-                      width: 90,
-                      child: const Center(
-                        child: Icon(Icons.image_rounded),
-                      ),
-                    );
-                  },
                 ),
-                // Downloaded checkmark indicator
-                if (isDownloaded.valueOrNull == true)
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            Expanded(
-                child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.tertiary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
-                    Text(
-                      publisher.isEmpty
-                          ? ''
-                          : '${AppLocalizations.of(context).publisher}: $publisher',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color:
-                            Theme.of(context).textTheme.headlineMedium?.color,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                    ),
-                    Text(
-                      '${AppLocalizations.of(context).languageSetting}: ${language ?? AppLocalizations.of(context).unknown}',
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.tertiary),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (source != null && source!.isNotEmpty)
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .secondary
-                                  .withAlpha(200),
-                              borderRadius: BorderRadius.circular(2.5),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(3, 2, 3, 2),
-                              child: Text(
-                                source!,
-                                style: const TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ),
+                        Text(
+                          title,
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                            height: 1.25,
                           ),
-                        if (source != null && source!.isNotEmpty)
-                          const SizedBox(
-                            width: 3,
-                          ),
-                        if (fileType != null)
-                          Container(
-                            decoration: BoxDecoration(
-                              color: "#a5a5a5".toColor(),
-                              borderRadius: BorderRadius.circular(2.5),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(3, 2, 3, 2),
-                              child: Text(
-                                fileType,
-                                style: const TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ),
-                          ),
-                        if (fileType != null)
-                          const SizedBox(
-                            width: 3,
-                          ),
-                        Expanded(
-                          child: Text(
-                            author,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
-                                  ?.color,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 2,
+                        ),
+                        const SizedBox(height: 4),
+                        if (publisher.isNotEmpty) ...[
+                          Text(
+                            '${l10n.publisher}: $publisher',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
                             ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
+                          const SizedBox(height: 2),
+                        ],
+                        Text(
+                          '${l10n.languageSetting}: ${language ?? l10n.unknown}',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            if (source != null && source!.isNotEmpty) ...[
+                              Flexible(
+                                flex: 0,
+                                child: ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 120),
+                                  child: AppTag(label: source!),
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                            ],
+                            if (fileType != null) ...[
+                              AppTag(
+                                label: fileType,
+                                background: scheme.surfaceContainerHighest,
+                                foreground: scheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 5),
+                            ],
+                            Expanded(
+                              child: Text(
+                                author,
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                textAlign: TextAlign.end,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ))
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

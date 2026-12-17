@@ -8,6 +8,7 @@ import 'package:openlib/main.dart' show MainScreen;
 import 'package:openlib/services/database.dart';
 import 'package:openlib/services/files.dart';
 import 'package:openlib/state/state.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 import 'package:openlib/ui/settings_page.dart' show scanAndImportBooks;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -82,8 +83,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       // Force storage selection
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(
-                AppLocalizations.of(context).selectStorageToContinue)),
+            content:
+                Text(AppLocalizations.of(context).selectStorageToContinue)),
       );
       return;
     }
@@ -183,106 +184,167 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _buildBottomBar(int pageCount) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Dots indicator
-          Row(
-            children: List.generate(pageCount, (index) {
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _currentPage == index
-                      ? Theme.of(context).colorScheme.secondary
-                      : Theme.of(context)
-                          .colorScheme
-                          .secondary
-                          .withValues(alpha: 0.2),
-                ),
-              );
-            }),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.onboardingStep(_currentPage + 1, pageCount),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: List.generate(pageCount, (index) {
+                  final active = _currentPage == index;
+                  return AnimatedContainer(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.only(right: 5),
+                    width: active ? 20 : 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: active ? scheme.secondary : scheme.outlineVariant,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  );
+                }),
+              ),
+            ],
           ),
           ElevatedButton(
             onPressed: _nextPage,
-            child: Text(_currentPage == pageCount - 1
-                ? AppLocalizations.of(context).getStarted
-                : AppLocalizations.of(context).next),
+            child: Text(
+                _currentPage == pageCount - 1 ? l10n.getStarted : l10n.next),
           ),
         ],
       ),
     );
   }
 
+  Widget _pageShell({
+    required IconData icon,
+    required String title,
+    required Widget child,
+    Color? iconColor,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final minHeight =
+            constraints.maxHeight > 56 ? constraints.maxHeight - 56 : 0.0;
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 88,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        color: (iconColor ?? scheme.secondary)
+                            .withValues(alpha: 0.10),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon,
+                          size: 40, color: iconColor ?? scheme.secondary),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      title,
+                      style:
+                          Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                color: scheme.onSurface,
+                                fontWeight: FontWeight.w800,
+                              ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    child,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildWelcomePage() {
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.library_books,
-              size: 80, color: Theme.of(context).colorScheme.secondary),
-          const SizedBox(height: 30),
-          Text(
-            AppLocalizations.of(context).welcomeTitle,
-            style: Theme.of(context).textTheme.displayLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context).welcomeSubtitle,
-            style: Theme.of(context).textTheme.bodyLarge,
-            textAlign: TextAlign.center,
-          ),
-        ],
+    final l10n = AppLocalizations.of(context);
+    return _pageShell(
+      icon: Icons.library_books_rounded,
+      title: l10n.welcomeTitle,
+      child: Text(
+        l10n.welcomeSubtitle,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+        textAlign: TextAlign.center,
       ),
     );
   }
 
   Widget _buildStoragePage() {
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return _pageShell(
+      icon: Icons.folder_open_rounded,
+      iconColor: scheme.onSurface,
+      title: l10n.whereToStoreBooks,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.folder_open, size: 60),
-          const SizedBox(height: 20),
-          Text(AppLocalizations.of(context).whereToStoreBooks,
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 30),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey),
-              borderRadius: BorderRadius.circular(8),
+          AppCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(Icons.folder_rounded,
+                    size: 20, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _storagePath.isEmpty ? l10n.noPathSelected : _storagePath,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurface,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                ),
+              ],
             ),
-            child: Text(
-                _storagePath.isEmpty
-                    ? AppLocalizations.of(context).noPathSelected
-                    : _storagePath,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           ElevatedButton.icon(
             onPressed: _selectStorage,
-            icon: const Icon(Icons.edit),
-            label: Text(AppLocalizations.of(context).selectFolder),
-            style: ElevatedButton.styleFrom(
-              // Ensure visible colors regardless of theme defaults
-              backgroundColor: Theme.of(context).colorScheme.secondary,
-              foregroundColor: Colors.white,
-            ),
+            icon: const Icon(Icons.edit_rounded, size: 18),
+            label: Text(l10n.selectFolder),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Text(
-            AppLocalizations.of(context).storageScanNote,
+            l10n.storageScanNote,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
           ),
         ],
       ),
@@ -290,107 +352,75 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _buildUpdatePage() {
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.system_update, size: 60),
-          const SizedBox(height: 20),
-          Text(AppLocalizations.of(context).automaticUpdates,
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 30),
-          Material(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(12),
-            clipBehavior: Clip.antiAlias,
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    title: Text(
-                        AppLocalizations.of(context).enableAutoUpdates),
-                    subtitle: Text(AppLocalizations.of(context)
-                        .autoUpdatesFdroidNote),
-                    activeThumbColor: Theme.of(context).colorScheme.secondary,
-                    activeTrackColor: Theme.of(context)
-                        .colorScheme
-                        .secondary
-                        .withValues(alpha: 0.5),
-                    inactiveThumbColor: Colors.grey,
-                    inactiveTrackColor: Colors.grey.withValues(alpha: 0.5),
-                    value: _enableAutoUpdate,
-                    onChanged: (val) async {
-                      setState(() {
-                        _enableAutoUpdate = val;
-                      });
-                      if (val && Platform.isAndroid) {
-                        // Request install permission if they enable it
-                        final status =
-                            await Permission.requestInstallPackages.status;
-                        if (!status.isGranted) {
-                          await Permission.requestInstallPackages.request();
-                        }
-                      }
-                    },
-                  ),
-                  const Divider(),
-                  SwitchListTile(
-                    title: Text(
-                        AppLocalizations.of(context)
-                            .enableBetaUpdatesOnboarding),
-                    subtitle: Text(
-                        AppLocalizations.of(context).betaUpdatesNote),
-                    activeThumbColor: Colors.orange,
-                    activeTrackColor: Colors.orangeAccent,
-                    inactiveThumbColor: Colors.grey,
-                    inactiveTrackColor: Colors.grey.withValues(alpha: 0.5),
-                    value: _enableBetaUpdates,
-                    onChanged: (val) async {
-                      setState(() {
-                        _enableBetaUpdates = val;
-                      });
-                      final db = MyLibraryDb.instance;
-                      await db.savePreference(
-                          'includePrereleaseUpdates', val ? 1 : 0);
-                    },
-                  ),
-                ],
-              ),
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return _pageShell(
+      icon: Icons.system_update_rounded,
+      iconColor: scheme.onSurface,
+      title: l10n.automaticUpdates,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            SwitchListTile(
+              title: Text(l10n.enableAutoUpdates),
+              subtitle: Text(l10n.autoUpdatesFdroidNote),
+              value: _enableAutoUpdate,
+              onChanged: (val) async {
+                setState(() {
+                  _enableAutoUpdate = val;
+                });
+                if (val && Platform.isAndroid) {
+                  // Request install permission if they enable it
+                  final status = await Permission.requestInstallPackages.status;
+                  if (!status.isGranted) {
+                    await Permission.requestInstallPackages.request();
+                  }
+                }
+              },
             ),
-          ),
-        ],
+            const Divider(),
+            SwitchListTile(
+              title: Text(l10n.enableBetaUpdatesOnboarding),
+              subtitle: Text(l10n.betaUpdatesNote),
+              value: _enableBetaUpdates,
+              onChanged: (val) async {
+                setState(() {
+                  _enableBetaUpdates = val;
+                });
+                final db = MyLibraryDb.instance;
+                await db.savePreference(
+                    'includePrereleaseUpdates', val ? 1 : 0);
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildDonationPage() {
     if (!annasArchiveEnabled) return _buildAnnaShutdownPage();
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return _pageShell(
+      icon: Icons.favorite_rounded,
+      iconColor: scheme.error,
+      title: l10n.supportAnnasArchive,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.favorite, size: 60, color: Colors.red),
-          const SizedBox(height: 20),
-          Text(AppLocalizations.of(context).supportAnnasArchive,
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 20),
           Text(
-            AppLocalizations.of(context).donationPitch,
+            l10n.donationPitch,
             textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 20),
           TextField(
             controller: _donationKeyController,
             decoration: InputDecoration(
-              labelText:
-                  AppLocalizations.of(context).annasSecretKey,
-              border: const OutlineInputBorder(),
+              labelText: l10n.annasSecretKey,
             ),
             onChanged: (value) {
               ref.read(donationKeyProvider.notifier).state = value;
@@ -403,49 +433,49 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Widget _buildAnnaShutdownPage() {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.heart_broken, size: 60, color: Colors.red),
-          const SizedBox(height: 20),
-          Text(
-            l10n.annaShutdownTitle,
-            style: Theme.of(context).textTheme.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 20),
-          Text(
-            l10n.annaShutdownBody,
-            textAlign: TextAlign.center,
-          ),
-        ],
+    final scheme = Theme.of(context).colorScheme;
+    return _pageShell(
+      icon: Icons.heart_broken,
+      iconColor: scheme.error,
+      title: l10n.annaShutdownTitle,
+      child: AppCard(
+        padding: const EdgeInsets.all(16),
+        borderColor: scheme.error.withValues(alpha: 0.35),
+        color: scheme.errorContainer.withValues(alpha: 0.35),
+        child: Text(
+          l10n.annaShutdownBody,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: scheme.onSurface,
+                height: 1.5,
+              ),
+        ),
       ),
     );
   }
 
   Widget _buildSponsorPage() {
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return _pageShell(
+      icon: Icons.code_rounded,
+      iconColor: scheme.onSurface,
+      title: l10n.supportThisApp,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.code, size: 60),
-          const SizedBox(height: 20),
-          Text(AppLocalizations.of(context).supportThisApp,
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 30),
           Text(
-            AppLocalizations.of(context).sponsorPitch,
+            l10n.sponsorPitch,
             textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 20),
-          ElevatedButton.icon(
+          OutlinedButton.icon(
             onPressed: () =>
                 launchUrl(Uri.parse('https://github.com/sponsors/warreth')),
-            icon: const Icon(Icons.open_in_new),
-            label: Text(AppLocalizations.of(context).sponsorOnGithub),
+            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+            label: Text(l10n.sponsorOnGithub),
           ),
         ],
       ),
@@ -453,72 +483,57 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _buildNotificationPage() {
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.notifications, size: 60),
-          const SizedBox(height: 20),
-          Text(AppLocalizations.of(context).stayUpdated,
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 30),
-          SwitchListTile(
-            title: Text(
-                AppLocalizations.of(context).enableNotifications),
-            subtitle: Text(
-                AppLocalizations.of(context).notifyOnComplete),
-            value: _enableNotifications,
-            onChanged: (val) async {
-              setState(() {
-                _enableNotifications = val;
-              });
-              if (val) {
-                await Permission.notification.request();
-              }
-            },
-          ),
-        ],
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return _pageShell(
+      icon: Icons.notifications_rounded,
+      iconColor: scheme.onSurface,
+      title: l10n.stayUpdated,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: SwitchListTile(
+          title: Text(l10n.enableNotifications),
+          subtitle: Text(l10n.notifyOnComplete),
+          value: _enableNotifications,
+          onChanged: (val) async {
+            setState(() {
+              _enableNotifications = val;
+            });
+            if (val) {
+              await Permission.notification.request();
+            }
+          },
+        ),
       ),
     );
   }
 
   Widget _buildThemePage() {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final mode = ref.watch(themeModeProvider);
-    return Padding(
-      padding: const EdgeInsets.all(32.0),
-      child: Column(
+    return _pageShell(
+      icon: Icons.palette_rounded,
+      iconColor: scheme.onSurface,
+      title: l10n.chooseTheme,
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.palette, size: 60),
-          const SizedBox(height: 20),
-          Text(AppLocalizations.of(context).chooseTheme,
-              style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 30),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _ThemeCard(
-                  title: AppLocalizations.of(context).lightThemeShort,
-                  icon: Icons.light_mode,
-                  selected: mode == ThemeMode.light,
-                  onTap: () {
-                    ref
-                        .read(themeModeProvider.notifier)
-                        .setTheme(ThemeMode.light);
-                  }),
-              const SizedBox(width: 20),
-              _ThemeCard(
-                  title: AppLocalizations.of(context).darkThemeShort,
-                  icon: Icons.dark_mode,
-                  selected: mode == ThemeMode.dark,
-                  onTap: () {
-                    ref
-                        .read(themeModeProvider.notifier)
-                        .setTheme(ThemeMode.dark);
-                  }),
-            ],
-          ),
+          _ThemeCard(
+              title: l10n.lightThemeShort,
+              icon: Icons.light_mode_rounded,
+              selected: mode == ThemeMode.light,
+              onTap: () {
+                ref.read(themeModeProvider.notifier).setTheme(ThemeMode.light);
+              }),
+          const SizedBox(width: 16),
+          _ThemeCard(
+              title: l10n.darkThemeShort,
+              icon: Icons.dark_mode_rounded,
+              selected: mode == ThemeMode.dark,
+              onTap: () {
+                ref.read(themeModeProvider.notifier).setTheme(ThemeMode.dark);
+              }),
         ],
       ),
     );
@@ -540,35 +555,53 @@ class _ThemeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 100,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: selected
-              ? Theme.of(context).colorScheme.secondary.withValues(alpha: 0.1)
-              : null,
-          border: Border.all(
-            color: selected
-                ? Theme.of(context).colorScheme.secondary
-                : Colors.grey,
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: title,
+      child: Material(
+        color: selected
+            ? scheme.secondary.withValues(alpha: 0.10)
+            : scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: selected ? scheme.secondary : scheme.outlineVariant,
             width: selected ? 2 : 1,
           ),
-          borderRadius: BorderRadius.circular(12),
         ),
-        child: Column(
-          children: [
-            Icon(icon,
-                size: 30,
-                color:
-                    selected ? Theme.of(context).colorScheme.secondary : null),
-            const SizedBox(height: 8),
-            Text(title,
-                style: TextStyle(
-                    fontWeight:
-                        selected ? FontWeight.bold : FontWeight.normal)),
-          ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 124,
+            height: 116,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 30,
+                  color: selected ? scheme.secondary : scheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight:
+                            selected ? FontWeight.w800 : FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                ),
+                if (selected) ...[
+                  const SizedBox(height: 6),
+                  Icon(Icons.check_circle_rounded,
+                      size: 16, color: scheme.secondary),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -12,7 +12,6 @@ class AppNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -32,8 +31,13 @@ class AppNavigationBar extends StatelessWidget {
 
     return SafeArea(
       child: RepaintBoundary(
-        child: ColoredBox(
-          color: isDark ? const Color(0xFF141414) : Colors.white,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            border: Border(
+              top: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+          ),
           // Keep GNav's original pills and hidden labels. Its container blocks
           // every tap until an animation ends; direct GButtons stay responsive.
           // The row keeps its natural size when it fits and scales down as a
@@ -63,9 +67,9 @@ class AppNavigationBar extends StatelessWidget {
                       curve: Curves.easeInOutCubic,
                       duration: duration,
                       gap: 8,
-                      iconColor: isDark ? Colors.white : Colors.black,
-                      iconActiveColor: Colors.white,
-                      textColor: Colors.white,
+                      iconColor: theme.colorScheme.onSurfaceVariant,
+                      iconActiveColor: theme.colorScheme.onSecondary,
+                      textColor: theme.colorScheme.onSecondary,
                       iconSize: 20,
                       backgroundColor: theme.colorScheme.secondary,
                       rippleColor: Colors.transparent,

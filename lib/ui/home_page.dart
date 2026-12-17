@@ -23,38 +23,41 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final selectedIndex = ref.watch(homePageSelectedIndexProvider);
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: Column(
         children: [
           Padding(
-            padding:
-                const EdgeInsets.only(left: 5, right: 5, top: 8, bottom: 5),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TitleText(selectedIndex == 0
-                    ? AppLocalizations.of(context).trending
-                    : AppLocalizations.of(context).genres),
+                Expanded(
+                  child: TitleText(
+                    selectedIndex == 0 ? l10n.trending : l10n.genres,
+                  ),
+                ),
                 PelletContainer(
                   selectedIndex: selectedIndex,
-                  onTrendingSelected: () => {
-                    ref.read(homePageSelectedIndexProvider.notifier).state = 0
+                  onTrendingSelected: () {
+                    ref.read(homePageSelectedIndexProvider.notifier).state = 0;
                   },
-                  onCategoriesSelected: () => {
-                    ref.read(homePageSelectedIndexProvider.notifier).state = 1
+                  onCategoriesSelected: () {
+                    ref.read(homePageSelectedIndexProvider.notifier).state = 1;
                   },
                 ),
               ],
             ),
           ),
           const ActiveDownloadsWidget(),
-          Expanded(child: _pages[selectedIndex]), // Display the selected page
+          Expanded(child: _pages[selectedIndex]),
         ],
       ),
     );
   }
 }
 
+/// Two-segment view switch for Trending and Genres.
 class PelletContainer extends StatelessWidget {
   final int selectedIndex;
   final VoidCallback onTrendingSelected;
@@ -69,106 +72,86 @@ class PelletContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     return Container(
-      height: 30,
-      width: 105,
+      height: 44,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        color: Theme.of(context).colorScheme.secondary,
-        // Border matches secondary color to avoid white border in dark mode
-        border: Border.all(color: Theme.of(context).colorScheme.secondary),
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Left Button (Trending)
-          Expanded(
-            child: GestureDetector(
-              onTap: onTrendingSelected,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                decoration: BoxDecoration(
-                  color: selectedIndex == 0
-                      ? Theme.of(context).colorScheme.secondary
-                      : (Theme.of(context).brightness == Brightness.dark
-                          ? const Color(
-                              0xFF1E1E1E) // Dark Grey for unselected in Dark Mode
-                          : Theme.of(context)
-                              .colorScheme
-                              .primary), // White for unselected in Light Mode
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(25),
-                    bottomLeft: Radius.circular(25),
-                    topRight: Radius.circular(0),
-                    bottomRight: Radius.circular(0),
-                  ),
-                ),
-                child: TextButton.icon(
-                  onPressed: null, // Disable direct onPressed to avoid conflict
-                  icon: Icon(
-                    Icons.trending_up,
-                    color: selectedIndex == 0
-                        ? Colors.white // Always white when selected (on Red)
-                        : Theme.of(context)
-                            .colorScheme
-                            .tertiary, // Black/White based on theme when unselected
-                  ),
-                  label: const Text(''), // Empty label
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                ),
-              ),
-            ),
+          _SegmentButton(
+            selected: selectedIndex == 0,
+            icon: Icons.trending_up_rounded,
+            tooltip: l10n.trending,
+            onTap: onTrendingSelected,
           ),
-          const VerticalDivider(
-            width: 0,
-            thickness: 1,
-            color: Colors.grey,
-          ),
-          // Right Button (Categories)
-          Expanded(
-            child: GestureDetector(
-              onTap: onCategoriesSelected,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                decoration: BoxDecoration(
-                  color: selectedIndex == 1
-                      ? Theme.of(context).colorScheme.secondary
-                      : (Theme.of(context).brightness == Brightness.dark
-                          ? const Color(
-                              0xFF1E1E1E) // Dark Grey for unselected in Dark Mode
-                          : Theme.of(context)
-                              .colorScheme
-                              .primary), // White for unselected in Light Mode
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(0),
-                    bottomLeft: Radius.circular(0),
-                    topRight: Radius.circular(25),
-                    bottomRight: Radius.circular(25),
-                  ),
-                ),
-                child: TextButton.icon(
-                  onPressed: null,
-                  icon: Icon(
-                    Icons.dashboard_rounded,
-                    color: selectedIndex == 1
-                        ? Colors.white // Always white when selected (on Red)
-                        : Theme.of(context)
-                            .colorScheme
-                            .tertiary, // Black/White based on theme when unselected
-                  ),
-                  label: const Text(''), // Empty label
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                ),
-              ),
-            ),
+          const SizedBox(width: 2),
+          _SegmentButton(
+            selected: selectedIndex == 1,
+            icon: Icons.dashboard_rounded,
+            tooltip: l10n.genres,
+            onTap: onCategoriesSelected,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SegmentButton extends StatelessWidget {
+  const _SegmentButton({
+    required this.selected,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: tooltip,
+        excludeSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(19),
+            child: AnimatedContainer(
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              width: 42,
+              height: 36,
+              decoration: BoxDecoration(
+                color: selected ? scheme.secondary : Colors.transparent,
+                borderRadius: BorderRadius.circular(19),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: selected ? scheme.onSecondary : scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

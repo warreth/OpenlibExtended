@@ -4,13 +4,13 @@ import 'package:openlib/l10n/app_localizations.dart';
 import 'package:openlib/core/book_description.dart';
 
 // Package imports:
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
 import 'package:openlib/core/sources.dart';
 import 'package:openlib/state/state.dart' show annaArchiveBaseUrlProvider;
+import 'package:openlib/ui/components/ui_kit.dart';
 
 /// The URL the "open in site" button opens for a book.
 ///
@@ -50,6 +50,9 @@ class BookInfoWidget extends ConsumerWidget {
     // used for books that really have an md5; Z-Library books open on
     // their own page instead (see [openInSiteUrl]).
     final aaBaseUrl = ref.watch(annaArchiveBaseUrlProvider).valueOrNull;
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final siteUrl = openInSiteUrl(
       link: (data.link ?? '').toString(),
       md5: (data.md5 ?? '').toString(),
@@ -57,10 +60,8 @@ class BookInfoWidget extends ConsumerWidget {
     );
     final description =
         normalizedBookDescription(data.description as String?) ??
-            AppLocalizations.of(context).noDescriptionAvailable;
-    // Libgen results can have no cover at all; CachedNetworkImage requires
-    // a non-null URL and used to crash the whole book page here.
-    final thumbnail = (data.thumbnail as String?) ?? '';
+            l10n.noDescriptionAvailable;
+    final thumbnail = ((data.thumbnail as String?) ?? '').trim();
     // SelectionArea makes title, author, info and description copyable.
     // The container must not be selectable itself, or taps on buttons in
     // the child slot stop working.
@@ -69,204 +70,147 @@ class BookInfoWidget extends ConsumerWidget {
       child: SelectionArea(
         child: SingleChildScrollView(
           scrollDirection: Axis.vertical,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 15, right: 15, top: 10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(
-                  width: double.infinity,
-                  height: 30,
-                ),
-                Center(
-                  child: CachedNetworkImage(
-                    height: 230,
-                    width: 170,
-                    imageUrl: thumbnail,
-                    // libgen.li serves /covers/ only with an ads.php
-                    // Referer; the book page itself is a valid one.
-                    httpHeaders: thumbnail.contains('libgen')
-                        ? {'Referer': data.link}
-                        : null,
-                    imageBuilder: (context, imageProvider) => Container(
-                      decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(10)),
-                        image: DecorationImage(
-                          image: imageProvider,
-                          fit: BoxFit.fill,
-                        ),
-                      ),
-                    ),
-                    placeholder: (context, url) => Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: Colors.grey,
-                      ),
-                      height: 230,
-                      width: 170,
-                    ),
-                    errorWidget: (context, url, error) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(10),
-                          color: Colors.grey,
-                        ),
-                        height: 230,
-                        width: 170,
-                        child: const Center(
-                          child: Icon(Icons.image_rounded),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                // Title row with the open-in-site button inline.
-                Padding(
-                  padding: const EdgeInsets.only(top: 15, bottom: 0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          data.title,
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            color: Theme.of(context).colorScheme.tertiary,
-                            letterSpacing: 0.5,
-                          ),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.open_in_new, size: 18),
-                        label: Text(AppLocalizations.of(context).openInSite,
-                            style: const TextStyle(fontSize: 13)),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor:
-                              Theme.of(context).colorScheme.tertiary,
-                          side: BorderSide(
-                              color: Theme.of(context).colorScheme.tertiary),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        onPressed: siteUrl == null
-                            ? null
-                            : () async {
-                                if (await canLaunchUrl(Uri.parse(siteUrl))) {
-                                  await launchUrl(Uri.parse(siteUrl),
-                                      mode: LaunchMode.externalApplication);
-                                } else if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                        content:
-                                            Text('Could not open the link.')),
-                                  );
-                                }
-                              },
-                      ),
-                    ],
-                  ),
-                ),
-                _TopPaddedText(
-                  text: data.publisher ?? "unknown",
-                  fontSize: 15,
-                  topPadding: 7,
-                  color: Theme.of(context).textTheme.headlineMedium!.color!,
-                  maxLines: 4,
-                ),
-                _TopPaddedText(
-                  text: data.author ?? "unknown",
-                  fontSize: 13,
-                  topPadding: 7,
-                  color: Theme.of(context).textTheme.headlineSmall!.color!,
-                  maxLines: 3,
-                ),
-                _TopPaddedText(
-                  text: data.info ?? "",
-                  fontSize: 11,
-                  topPadding: 9,
-                  color: Theme.of(context)
-                      .textTheme
-                      .headlineSmall!
-                      .color!
-                      .withAlpha(155),
-                  maxLines: 4,
-                ),
-                // child slot of page
-                child,
-                Column(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Padding(
+                padding: const EdgeInsets.only(
+                    left: 16, right: 16, top: 8, bottom: 24),
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    const SizedBox(height: 12),
+                    Center(
+                      child: BookCover(
+                        imageUrl: thumbnail.isEmpty ? null : thumbnail,
+                        width: 170,
+                        height: 230,
+                        borderRadius: 10,
+                        // libgen.li serves /covers/ only with an ads.php
+                        // Referer; the book page itself is a valid one.
+                        httpHeaders: thumbnail.contains('libgen')
+                            ? {'Referer': data.link}
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    // Title row with the open-in-site button inline.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            data.title,
+                            style: textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: scheme.onSurface,
+                              height: 1.25,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                          label: Text(l10n.openInSite,
+                              style: const TextStyle(fontSize: 12)),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
+                            minimumSize: const Size(44, 40),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: siteUrl == null
+                              ? null
+                              : () async {
+                                  if (await canLaunchUrl(Uri.parse(siteUrl))) {
+                                    await launchUrl(Uri.parse(siteUrl),
+                                        mode: LaunchMode.externalApplication);
+                                  } else if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text(l10n.openLinkFailed)),
+                                    );
+                                  }
+                                },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Icon(Icons.person_outline_rounded,
+                            size: 16, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            (data.author ?? l10n.unknown).toString(),
+                            style: textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.apartment_rounded,
+                            size: 16, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            (data.publisher ?? l10n.unknown).toString(),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    if ((data.info ?? '').toString().isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      AppTag(
+                        label: (data.info ?? '').toString(),
+                        background: scheme.surfaceContainerHighest,
+                        foreground: scheme.onSurfaceVariant,
+                      ),
+                    ],
+                    // child slot of page
+                    child,
+                    const Divider(height: 28),
                     Text(
-                      "Description",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Theme.of(context).colorScheme.tertiary,
+                      l10n.descriptionLabel,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: scheme.onSurface,
                       ),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 7, bottom: 10),
-                      child: Text(
-                        description,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .tertiary
-                              .withAlpha(150),
-                          letterSpacing: 1.5,
-                        ),
+                    const SizedBox(height: 8),
+                    Text(
+                      description,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.55,
                       ),
-                    )
+                    ),
                   ],
-                )
-              ],
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _TopPaddedText extends StatelessWidget {
-  final String text;
-  final double fontSize;
-  final double topPadding;
-  final Color color;
-  final int maxLines;
-
-  const _TopPaddedText(
-      {required this.text,
-      required this.fontSize,
-      required this.topPadding,
-      required this.color,
-      required this.maxLines});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: topPadding),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: fontSize,
-          fontWeight: FontWeight.w900,
-          color: color,
-          letterSpacing: 0.5,
-        ),
-        overflow: TextOverflow.ellipsis,
-        maxLines: maxLines,
       ),
     );
   }

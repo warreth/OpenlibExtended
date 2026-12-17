@@ -14,9 +14,11 @@ import 'package:openlib/services/share_book.dart';
 import 'package:openlib/state/state.dart'
     show libraryBooksProvider, myLibraryProvider;
 import 'package:openlib/ui/components/book_info_widget.dart';
+import 'package:openlib/ui/components/error_widget.dart';
 import 'package:openlib/ui/components/file_buttons_widget.dart';
 import 'package:openlib/ui/components/reading_status_selector.dart';
 import 'package:openlib/ui/components/snack_bar_widget.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 
 final libraryBookDetailsProvider = Provider((ref) => LibraryBookDetails());
 
@@ -110,7 +112,6 @@ class _BookPageState extends ConsumerState<BookPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
         actions: [
           FutureBuilder<MyBook?>(
               future: bookInfo,
@@ -121,9 +122,9 @@ class _BookPageState extends ConsumerState<BookPage> {
                   tooltip: l10n.readingStatus,
                   icon: Icon(
                     Icons.checklist_rtl,
-                    color: Theme.of(context).colorScheme.tertiary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  iconSize: 19.0,
+                  iconSize: 20,
                   initialValue: _status,
                   onSelected: _setStatus,
                   itemBuilder: (BuildContext menuContext) => [
@@ -154,11 +155,12 @@ class _BookPageState extends ConsumerState<BookPage> {
                     snapshot.data?.title != null &&
                     snapshot.data?.link != null) {
                   return IconButton(
+                    tooltip: AppLocalizations.of(context).shareBook,
                     icon: Icon(
-                      Icons.share_sharp,
-                      color: Theme.of(context).colorScheme.tertiary,
+                      Icons.ios_share_rounded,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    iconSize: 19.0,
+                    iconSize: 20,
                     onPressed: () async {
                       final outcome = await shareBook(snapshot.data!.title,
                           snapshot.data!.link, snapshot.data?.thumbnail ?? '',
@@ -196,18 +198,13 @@ class _BookPageState extends ConsumerState<BookPage> {
                         },
                       ));
                 } else if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.toString()),
+                  return CustomErrorWidget(
+                    error: snapshot.error!,
+                    stackTrace: StackTrace.empty,
+                    onRefresh: () => setState(() {}),
                   );
                 } else {
-                  return Center(
-                      child: SizedBox(
-                    width: 25,
-                    height: 25,
-                    child: CircularProgressIndicator(
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ));
+                  return const AppLoadingState(compact: true);
                 }
               });
         },
