@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dio/dio.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/preference_store.dart';
 import 'package:openlib/services/slum_catalogue.dart';
 
@@ -282,7 +283,13 @@ void main() {
       expect(all[MirrorService.zlibrary]!.length, greaterThanOrEqualTo(4),
           reason: 'z-library mirrors are listed on zlibrary.html');
       expect(all[MirrorService.libgen]!.length, greaterThanOrEqualTo(3));
-      expect(all[MirrorService.annasArchive]!.length, greaterThanOrEqualTo(3));
+      if (annasArchiveEnabled) {
+        expect(
+            all[MirrorService.annasArchive]!.length, greaterThanOrEqualTo(3));
+      } else {
+        expect(all[MirrorService.annasArchive], isEmpty,
+            reason: "disabled Anna's Archive page must not be fetched");
+      }
       expect(all[MirrorService.welib]!.single.host, 'welib.org');
     }, skip: 'live network - run with --run-skipped');
 
