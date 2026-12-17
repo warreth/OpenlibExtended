@@ -247,7 +247,7 @@
   "@version": {
     "description": "Version section header"
   },
-  "github": "Github",
+  "github": "GitHub",
   "@github": {
     "description": "Github section header"
   },
@@ -1050,12 +1050,336 @@
   "@whatsNewFeatureCovers": {
     "description": "Release note about the lazy cover fix"
   },
-  "annaShutdownTitle": "Anna's Archive has shut down 😢",
+  "annaShutdownTitle": "Anna's Archive has shut down",
   "@annaShutdownTitle": {
     "description": "Onboarding notice heading that Anna's Archive shut down"
   },
   "annaShutdownBody": "Searching and downloading from Anna's Archive no longer works. Library Genesis (LibGen), Z-Library and WeLib still work.",
   "@annaShutdownBody": {
     "description": "Onboarding notice body naming the libraries that still work"
+  },
+  "searchHint": "Search by title, author or ISBN",
+  "@searchHint": {
+    "description": "Hint inside the main search field"
+  },
+  "searchEmptyQuery": "Enter a title, author or ISBN to search.",
+  "@searchEmptyQuery": {
+    "description": "Snackbar when submitting an empty search query"
+  },
+  "filterType": "Type",
+  "@filterType": {
+    "description": "Label for the type filter dropdown on the search page"
+  },
+  "filterSortBy": "Sort by",
+  "@filterSortBy": {
+    "description": "Label for the sort filter dropdown on the search page"
+  },
+  "filterFileType": "File type",
+  "@filterFileType": {
+    "description": "Label for the file type filter dropdown on the search page"
+  },
+  "filterYearPublished": "Year published",
+  "@filterYearPublished": {
+    "description": "Label for the publication year filter dropdown on the search page"
+  },
+  "clearFilters": "Clear filters",
+  "@clearFilters": {
+    "description": "Button that clears active search filters"
+  },
+  "searchResultsEmptyHint": "Try a different spelling or choose another search source.",
+  "@searchResultsEmptyHint": {
+    "description": "Supporting line under the empty results message"
+  },
+  "loadingResults": "Searching the libraries...",
+  "@loadingResults": {
+    "description": "Shown while the first page of results loads"
+  },
+  "myLibraryEmptyTitle": "Your library is empty",
+  "@myLibraryEmptyTitle": {
+    "description": "Empty library state heading"
+  },
+  "myLibraryEmptyMessage": "Books you download will appear here. Search the libraries to find your first one.",
+  "@myLibraryEmptyMessage": {
+    "description": "Empty library state explanation"
+  },
+  "noBooksMatchFilters": "No books match the current filters",
+  "@noBooksMatchFilters": {
+    "description": "Shown when local library filters hide every book"
+  },
+  "syncLibraryTooltip": "Sync library with storage folder",
+  "@syncLibraryTooltip": {
+    "description": "Tooltip for syncing the library with its storage folder"
+  },
+  "refreshLibraryTooltip": "Refresh library",
+  "@refreshLibraryTooltip": {
+    "description": "Tooltip for refreshing the library list"
+  },
+  "scrollToSyncHint": "Scroll down to sync library",
+  "@scrollToSyncHint": {
+    "description": "Desktop hint at the bottom of the library list"
+  },
+  "clearSearchTooltip": "Clear search",
+  "@clearSearchTooltip": {
+    "description": "Tooltip for clearing the library search field"
+  },
+  "storageLocationHint": "Change where books are saved",
+  "@storageLocationHint": {
+    "description": "Default subtitle under Storage Location in settings"
+  },
+  "exportBackupTitle": "Export Backup",
+  "@exportBackupTitle": {
+    "description": "Settings tile title for exporting a backup"
+  },
+  "exportBackupSubtitle": "Save settings, books and instances to a JSON file",
+  "@exportBackupSubtitle": {
+    "description": "Settings tile subtitle for exporting a backup"
+  },
+  "importBackupTitle": "Import Backup",
+  "@importBackupTitle": {
+    "description": "Settings tile title for importing a backup"
+  },
+  "importBackupSubtitle": "Restore from a backup file (replaces current data)",
+  "@importBackupSubtitle": {
+    "description": "Settings tile subtitle for importing a backup"
+  },
+  "welibProviderDescription": "Cloudflare-gated search and open book pages",
+  "@welibProviderDescription": {
+    "description": "Description of the WeLib provider in settings"
+  },
+  "backupShareText": "OpenlibExtended backup",
+  "@backupShareText": {
+    "description": "Text attached to a shared backup file on mobile"
+  },
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "description": "Version line shown at the bottom of settings",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "descriptionLabel": "Description",
+  "@descriptionLabel": {
+    "description": "Heading above a book description"
+  },
+  "shareBook": "Share book",
+  "@shareBook": {
+    "description": "Tooltip for the share book button"
+  },
+  "fastDownloadStartedBackground": "Fast download started in background",
+  "@fastDownloadStartedBackground": {
+    "description": "Snackbar when a fast download starts in the background"
+  },
+  "openLinkFailed": "Could not open the link.",
+  "@openLinkFailed": {
+    "description": "Snackbar when an external link cannot be launched"
+  },
+  "downloadsTitle": "Downloads",
+  "@downloadsTitle": {
+    "description": "Header of the active downloads panel"
+  },
+  "downloadQueued": "Queued",
+  "@downloadQueued": {
+    "description": "Download status: queued"
+  },
+  "downloadFetchingMirrors": "Getting mirrors...",
+  "@downloadFetchingMirrors": {
+    "description": "Download status: obtaining mirror links"
+  },
+  "downloadFindingMirror": "Finding mirror...",
+  "@downloadFindingMirror": {
+    "description": "Download status: probing a mirror"
+  },
+  "downloadDownloading": "Downloading",
+  "@downloadDownloading": {
+    "description": "Download status: downloading"
+  },
+  "downloadPaused": "Paused",
+  "@downloadPaused": {
+    "description": "Download status: paused"
+  },
+  "downloadVerifying": "Verifying",
+  "@downloadVerifying": {
+    "description": "Download status: verifying the file"
+  },
+  "downloadCompleted": "Completed",
+  "@downloadCompleted": {
+    "description": "Download status: completed"
+  },
+  "downloadFailed": "Failed",
+  "@downloadFailed": {
+    "description": "Download status: failed"
+  },
+  "downloadCancelled": "Cancelled",
+  "@downloadCancelled": {
+    "description": "Download status: cancelled"
+  },
+  "verify": "Verify",
+  "@verify": {
+    "description": "Button that opens manual verification for a download"
+  },
+  "downloadFailedDefault": "Download failed",
+  "@downloadFailedDefault": {
+    "description": "Fallback error when a download fails without a message"
+  },
+  "onboardingStep": "Step {current} of {total}",
+  "@onboardingStep": {
+    "description": "Progress label on onboarding pages",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readerHelpTitle": "Reader controls",
+  "@readerHelpTitle": {
+    "description": "Heading of the reader help overlay"
+  },
+  "readerHelpKeys": "Arrow keys",
+  "@readerHelpKeys": {
+    "description": "Reader help item for keyboard navigation"
+  },
+  "readerHelpTapSides": "Tap sides",
+  "@readerHelpTapSides": {
+    "description": "Reader help item for touch navigation"
+  },
+  "readerHelpKeysBody": "Use Left/Right arrows to turn pages",
+  "@readerHelpKeysBody": {
+    "description": "Reader help description for keyboard navigation"
+  },
+  "readerHelpTapSidesBody": "Tap left/right edges to turn pages",
+  "@readerHelpTapSidesBody": {
+    "description": "Reader help description for touch navigation"
+  },
+  "readerHelpZoom": "Zoom",
+  "@readerHelpZoom": {
+    "description": "Reader help item for zooming"
+  },
+  "readerHelpZoomDesktop": "Use the zoom controls",
+  "@readerHelpZoomDesktop": {
+    "description": "Reader help description for zoom on desktop"
+  },
+  "readerHelpZoomMobile": "Pinch to zoom (PDF)",
+  "@readerHelpZoomMobile": {
+    "description": "Reader help description for zoom on mobile"
+  },
+  "readerHelpMenu": "Menu",
+  "@readerHelpMenu": {
+    "description": "Reader help item for the reader menu"
+  },
+  "readerHelpMenuDesktop": "Table of contents in the sidebar",
+  "@readerHelpMenuDesktop": {
+    "description": "Reader help description for the menu on desktop"
+  },
+  "readerHelpMenuMobile": "Tap center or swipe for the menu",
+  "@readerHelpMenuMobile": {
+    "description": "Reader help description for the menu on mobile"
+  },
+  "whatToDo": "What to do",
+  "@whatToDo": {
+    "description": "Heading above troubleshooting advice in error states"
+  },
+  "vpnHint": "A VPN can help bypass regional blocks and access the content.",
+  "@vpnHint": {
+    "description": "Explanation recommending a VPN in error states"
+  },
+  "manualVerificationDialogBody": "The site is asking you to verify that you're human. We'll open a browser window where you can complete the verification.",
+  "@manualVerificationDialogBody": {
+    "description": "Body text of the manual verification dialog"
+  },
+  "manualVerificationDialogNote": "Once you complete the verification, return to the app and tap 'Try Again'.",
+  "@manualVerificationDialogNote": {
+    "description": "Reminder shown inside the manual verification dialog"
+  },
+  "noContentAvailable": "No content available",
+  "@noContentAvailable": {
+    "description": "Placeholder when a blocked page response is empty"
+  },
+  "responseTruncated": "... (truncated, {count} total characters)",
+  "@responseTruncated": {
+    "description": "Note appended when a raw response body is shortened",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mirrorsTitle": "Mirrors",
+  "@mirrorsTitle": {
+    "description": "Title of the mirrors page"
+  },
+  "automaticMirrorOrder": "Automatic mirror order",
+  "@automaticMirrorOrder": {
+    "description": "Switch title for automatic mirror ordering"
+  },
+  "automaticMirrorOrderSubtitle": "Easiest protection first, then fastest. Recommended.",
+  "@automaticMirrorOrderSubtitle": {
+    "description": "Explanation when automatic mirror ordering is on"
+  },
+  "manualMirrorOrderSubtitle": "Manual: use the arrows to set your own order.",
+  "@manualMirrorOrderSubtitle": {
+    "description": "Explanation when automatic mirror ordering is off"
+  },
+  "mirrorListUpToDate": "Mirror list is up to date",
+  "@mirrorListUpToDate": {
+    "description": "Snackbar when mirror refresh made no changes"
+  },
+  "mirrorListUpdated": "Mirror list updated: {count} change(s)",
+  "@mirrorListUpdated": {
+    "description": "Snackbar after mirror refresh with a change count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mirrorListUnavailable": "Could not reach open-slum.org - no mirror list available",
+  "@mirrorListUnavailable": {
+    "description": "Snackbar when the mirror catalogue cannot be reached"
+  },
+  "mirrorRefreshFailed": "Refresh failed: {error}",
+  "@mirrorRefreshFailed": {
+    "description": "Snackbar when mirror refresh throws an error",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mirrorSourceNote": "Mirror addresses and their status come from open-slum.org and refresh automatically. A mirror reported DOWN is never contacted.",
+  "@mirrorSourceNote": {
+    "description": "Footnote explaining the mirror list source on the mirrors page"
+  },
+  "moveUp": "Move up",
+  "@moveUp": {
+    "description": "Tooltip for moving a mirror up in manual order"
+  },
+  "moveDown": "Move down",
+  "@moveDown": {
+    "description": "Tooltip for moving a mirror down in manual order"
+  },
+  "noMirrorsReported": "No mirrors reported",
+  "@noMirrorsReported": {
+    "description": "Empty state title for a service with no mirrors"
+  },
+  "noMirrorsReportedSubtitle": "open-slum.org has no entry (yet) or could not be reached.",
+  "@noMirrorsReportedSubtitle": {
+    "description": "Empty state explanation for a service with no mirrors"
+  },
+  "couldNotLoadMirrors": "Could not load mirrors",
+  "@couldNotLoadMirrors": {
+    "description": "Error title when mirrors fail to load"
+  },
+  "emptyStateRetryHint": "Check your connection and try again.",
+  "@emptyStateRetryHint": {
+    "description": "Supporting line under an empty catalog state"
+  },
+  "refreshMirrorsTooltip": "Refresh mirrors",
+  "@refreshMirrorsTooltip": {
+    "description": "Tooltip for refreshing the mirror list"
   }
 }

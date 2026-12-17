@@ -140,7 +140,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.timeout,
         userMessage: "Request timed out",
         solution:
-            "The server is not responding. This could mean:\n\n• Your internet connection is slow or unstable\n• The server is overloaded or blocked\n• Your ISP may be blocking the site\n\n🔧 Try:\n• Check your internet connection\n• Use a VPN\n• Try again later",
+            "The server is not responding. This could mean:\n\n• Your internet connection is slow or unstable\n• The server is overloaded or blocked\n• Your ISP may be blocking the site\n\nTry:\n• Check your internet connection\n• Use a VPN\n• Try again later",
         technicalDetails: error.message ?? "Request timed out",
       );
     }
@@ -182,7 +182,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.timeout,
         userMessage: "Request timed out",
         solution:
-            "The server is not responding. This could mean:\n\n• Your internet connection is slow or unstable\n• The server is overloaded or blocked\n• Your ISP may be blocking the site\n\n🔧 Try:\n• Check your internet connection\n• Use a VPN\n• Try again later",
+            "The server is not responding. This could mean:\n\n• Your internet connection is slow or unstable\n• The server is overloaded or blocked\n• Your ISP may be blocking the site\n\nTry:\n• Check your internet connection\n• Use a VPN\n• Try again later",
         technicalDetails: error.toString(),
       );
     }
@@ -211,7 +211,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.noInternet,
         userMessage: "No internet connection",
         solution:
-            "Your device is not connected to the internet.\n\n🔧 Check that:\n• WiFi or mobile data is enabled\n• Airplane mode is off\n• You have signal/coverage",
+            "Your device is not connected to the internet.\n\nCheck that:\n• WiFi or mobile data is enabled\n• Airplane mode is off\n• You have signal/coverage",
         technicalDetails: "Timeout + no internet connectivity detected",
       );
     }
@@ -226,7 +226,7 @@ class NetworkError implements Exception {
           type: NetworkErrorType.dnsError,
           userMessage: "Cannot reach the server",
           solution:
-              "The site \"$targetHost\" cannot be reached. Your ISP may be blocking it.\n\n🔧 Solutions:\n• Use a VPN (recommended)\n• Change DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network",
+              "The site \"$targetHost\" cannot be reached. Your ISP may be blocking it.\n\nSolutions:\n• Use a VPN (recommended)\n• Change DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network",
           technicalDetails: "Host unreachable: $targetHost",
         );
       }
@@ -239,7 +239,7 @@ class NetworkError implements Exception {
       type: NetworkErrorType.timeout,
       userMessage: "Server not responding",
       solution:
-          "The server is taking too long to respond.\n\n🔧 This could mean:\n• The server is overloaded\n• Your connection is being throttled\n• The site may be blocking your IP\n\nTry:\n• Use a VPN\n• Try again in a few minutes\n• Try a different mirror in Settings",
+          "The server is taking too long to respond.\n\nThis could mean:\n• The server is overloaded\n• Your connection is being throttled\n• The site may be blocking your IP\n\nTry:\n• Use a VPN\n• Try again in a few minutes\n• Try a different mirror in Settings",
       technicalDetails: error.toString(),
     );
   }
@@ -264,7 +264,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.dnsError,
         userMessage: "Server not found",
         solution:
-            "Cannot find the server. This usually means:\n\n• The site is blocked by your ISP\n• DNS resolution failed\n\n🔧 Solutions:\n• Use a VPN\n• Change DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network",
+            "Cannot find the server. This usually means:\n\n• The site is blocked by your ISP\n• DNS resolution failed\n\nSolutions:\n• Use a VPN\n• Change DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network",
         technicalDetails: "DNS lookup failed: ${error.message}",
       );
     }
@@ -275,7 +275,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.serverUnavailable,
         userMessage: "Connection refused",
         solution:
-            "The server refused the connection. The service may be down or blocking requests.\n\n🔧 Try:\n• Use a VPN\n• Try a different mirror in Settings\n• Try again later",
+            "The server refused the connection. The service may be down or blocking requests.\n\nTry:\n• Use a VPN\n• Try a different mirror in Settings\n• Try again later",
         technicalDetails: "Connection refused: ${error.message}",
       );
     }
@@ -286,7 +286,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.serverUnavailable,
         userMessage: "Connection was reset",
         solution:
-            "The connection was interrupted. This could be:\n\n• Network instability\n• The server closed the connection\n• A firewall blocking the request\n\n🔧 Try:\n• Use a VPN\n• Check your internet connection\n• Try again",
+            "The connection was interrupted. This could be:\n\n• Network instability\n• The server closed the connection\n• A firewall blocking the request\n\nTry:\n• Use a VPN\n• Check your internet connection\n• Try again",
         technicalDetails: "Connection reset: ${error.message}",
       );
     }
@@ -298,7 +298,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.noInternet,
         userMessage: "Network unreachable",
         solution:
-            "Cannot reach the network. Check your internet connection.\n\n🔧 Make sure:\n• WiFi or mobile data is connected\n• You have signal/coverage\n• No VPN is interfering",
+            "Cannot reach the network. Check your internet connection.\n\nMake sure:\n• WiFi or mobile data is connected\n• You have signal/coverage\n• No VPN is interfering",
         technicalDetails: "Network unreachable: ${error.message}",
       );
     }
@@ -308,7 +308,7 @@ class NetworkError implements Exception {
       type: NetworkErrorType.noInternet,
       userMessage: "Connection failed",
       solution:
-          "Unable to connect to the server.\n\n🔧 Check:\n• Your internet connection\n• WiFi or mobile data is enabled\n• Try using a VPN",
+          "Unable to connect to the server.\n\nCheck:\n• Your internet connection\n• WiFi or mobile data is enabled\n• Try using a VPN",
       technicalDetails: error.message,
     );
   }
@@ -337,7 +337,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.cloudflareBlock,
         userMessage: "Access blocked by DDoS protection",
         solution:
-            "This site is protected and blocking your access.\n\n🔧 Solutions to try:\n• Use a VPN (recommended)\n• Change your DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network\n• Wait a few minutes and retry\n• Click 'Verify in Browser' to solve the captcha manually",
+            "This site is protected and blocking your access.\n\nSolutions to try:\n• Use a VPN (recommended)\n• Change your DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network\n• Wait a few minutes and retry\n• Click 'Verify in Browser' to solve the captcha manually",
         technicalDetails: "DDoS challenge/block detected (HTTP $statusCode)",
         rawResponseBody: responseData,
         blockedUrl: requestUrl.isNotEmpty ? requestUrl : null,
@@ -365,7 +365,7 @@ class NetworkError implements Exception {
             type: NetworkErrorType.dnsError,
             userMessage: "Cannot reach the server",
             solution:
-                "The site might be blocked by your ISP.\n\n🔧 Solutions:\n• Change DNS to 1.1.1.1 or 8.8.8.8\n• Use a VPN\n• Try a different network",
+                "The site might be blocked by your ISP.\n\nSolutions:\n• Change DNS to 1.1.1.1 or 8.8.8.8\n• Use a VPN\n• Try a different network",
             technicalDetails: error.message,
           );
         }
@@ -426,7 +426,7 @@ class NetworkError implements Exception {
         type: NetworkErrorType.cloudflareBlock,
         userMessage: "Access blocked by DDoS protection",
         solution:
-            "This site is protected and blocking your access.\n\n🔧 Solutions to try:\n• Use a VPN (recommended)\n• Change your DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network\n• Wait a few minutes and retry",
+            "This site is protected and blocking your access.\n\nSolutions to try:\n• Use a VPN (recommended)\n• Change your DNS to 1.1.1.1 or 8.8.8.8\n• Try a different network\n• Wait a few minutes and retry",
         technicalDetails: "HTTP $statusCode with DDoS protection markers",
         rawResponseBody: responseData,
       );
@@ -438,7 +438,7 @@ class NetworkError implements Exception {
           type: NetworkErrorType.forbidden,
           userMessage: "Access denied",
           solution:
-              "You don't have permission to access this resource.\n\n🔧 Try:\n• Using a VPN\n• Changing your DNS settings\n• Trying a different mirror in Settings",
+              "You don't have permission to access this resource.\n\nTry:\n• Using a VPN\n• Changing your DNS settings\n• Trying a different mirror in Settings",
           technicalDetails: "HTTP 403 Forbidden",
           rawResponseBody: responseData,
         );
@@ -470,7 +470,7 @@ class NetworkError implements Exception {
           type: NetworkErrorType.forbidden,
           userMessage: "Content not available in your region",
           solution:
-              "This content may be blocked in your region.\n\n🔧 Solutions:\n• Use a VPN to access from a different location\n• Try a different mirror in Settings",
+              "This content may be blocked in your region.\n\nSolutions:\n• Use a VPN to access from a different location\n• Try a different mirror in Settings",
           technicalDetails: "HTTP 451 Unavailable For Legal Reasons",
         );
 

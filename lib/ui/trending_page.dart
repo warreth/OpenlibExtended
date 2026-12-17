@@ -2,14 +2,14 @@
 import 'package:flutter/material.dart';
 
 // Package imports:
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import 'package:openlib/ui/components/error_widget.dart';
+import 'package:openlib/l10n/app_localizations.dart';
 import 'package:openlib/ui/components/book_grid.dart';
+import 'package:openlib/ui/components/error_widget.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 import 'package:openlib/ui/results_page.dart';
-import 'extensions.dart';
 
 import 'package:openlib/state/state.dart'
     show getTrendingBooks, enableFiltersState, coverSizeScaleProvider;
@@ -24,8 +24,23 @@ class TrendingPage extends ConsumerWidget {
     return trendingBooks.when(
         skipLoadingOnRefresh: false,
         data: (data) {
+          if (data.isEmpty) {
+            final l10n = AppLocalizations.of(context);
+            return CustomScrollView(
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AppEmptyState(
+                    icon: Icons.auto_stories_rounded,
+                    title: l10n.noResultsFound,
+                    message: l10n.emptyStateRetryHint,
+                  ),
+                ),
+              ],
+            );
+          }
           return Padding(
-            padding: const EdgeInsets.only(left: 5, right: 5, top: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 5),
             child: LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
                 final metrics = BookGridMetrics.forWidth(
@@ -35,12 +50,15 @@ class TrendingPage extends ConsumerWidget {
                 return CustomScrollView(
                   slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.all(5),
+                      padding: const EdgeInsets.only(top: 6, bottom: 16),
                       sliver: SliverGrid(
                         gridDelegate: metrics.gridDelegate,
                         delegate: SliverChildBuilderDelegate(
                           (BuildContext context, int index) {
-                            return InkWell(
+                            return BookGridItem(
+                              title: data[index].title ?? '',
+                              coverUrl: data[index].thumbnail ?? '',
+                              metrics: metrics,
                               onTap: () {
                                 ref.read(enableFiltersState.notifier).state =
                                     false;
@@ -50,81 +68,6 @@ class TrendingPage extends ConsumerWidget {
                                       searchQuery: data[index].title!);
                                 }));
                               },
-                              child: SizedBox(
-                                width: double.infinity,
-                                height: double.infinity,
-                                child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      CachedNetworkImage(
-                                        height: metrics.coverHeight,
-                                        width: metrics.coverWidth,
-                                        imageUrl: data[index].thumbnail!,
-                                        imageBuilder:
-                                            (context, imageProvider) =>
-                                                Container(
-                                          decoration: BoxDecoration(
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                  color: Colors.grey,
-                                                  spreadRadius: 0.1,
-                                                  blurRadius: 1)
-                                            ],
-                                            borderRadius:
-                                                const BorderRadius.all(
-                                                    Radius.circular(5)),
-                                            image: DecorationImage(
-                                              image: imageProvider,
-                                              fit: BoxFit.fill,
-                                            ),
-                                          ),
-                                        ),
-                                        placeholder: (context, url) =>
-                                            Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(5),
-                                            color: "#E3E8E9".toColor(),
-                                          ),
-                                          height: metrics.coverHeight,
-                                          width: metrics.coverWidth,
-                                        ),
-                                        errorWidget: (context, url, error) {
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(5),
-                                              color: Colors.grey,
-                                            ),
-                                            height: metrics.coverHeight,
-                                            width: metrics.coverWidth,
-                                            child: const Center(
-                                              child: Icon(Icons.image_rounded),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                      Flexible(
-                                        child: Padding(
-                                          padding:
-                                              const EdgeInsets.only(top: 4),
-                                          child: SizedBox(
-                                            width: metrics.coverWidth,
-                                            child: Text(
-                                              data[index].title!,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .displayMedium,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ]),
-                              ),
                             );
                           },
                           childCount: data.length,
@@ -148,15 +91,7 @@ class TrendingPage extends ConsumerWidget {
           );
         },
         loading: () {
-          return Center(
-              child: SizedBox(
-            width: 25,
-            height: 25,
-            child: CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.secondary,
-              strokeCap: StrokeCap.round,
-            ),
-          ));
+          return const AppLoadingState();
         });
   }
 }

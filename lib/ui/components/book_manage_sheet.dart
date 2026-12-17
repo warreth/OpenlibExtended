@@ -10,6 +10,7 @@ import 'package:openlib/services/reading_status.dart';
 import 'package:openlib/state/state.dart';
 import 'package:openlib/ui/components/reading_status_selector.dart';
 import 'package:openlib/ui/components/snack_bar_widget.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 
 /// Bottom sheet for one library book: its reading status and its tags.
 /// The status choice is manual, so books opened in an external reader can
@@ -128,6 +129,8 @@ class _BookManageSheetState extends ConsumerState<BookManageSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     final allTags =
         ref.watch(libraryTagsProvider).valueOrNull ?? const <String>{};
     return FutureBuilder<Set<String>>(
@@ -136,60 +139,52 @@ class _BookManageSheetState extends ConsumerState<BookManageSheet> {
         final bookTags = snapshot.data ?? const <String>{};
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   widget.title,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: scheme.onSurface,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   l10n.manageCollectionsHint,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.readingStatus,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 18),
+                SectionLabel(l10n.readingStatus, padding: EdgeInsets.zero),
+                const SizedBox(height: 10),
                 ReadingStatusSelector(
                   status: _status,
                   enabled: !_savingStatus,
                   onChanged: _setStatus,
                 ),
-                const Divider(height: 28),
-                Text(
-                  l10n.collectionsLabel,
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
+                const Divider(height: 32),
+                SectionLabel(l10n.collectionsLabel, padding: EdgeInsets.zero),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
                     for (final tag in allTags)
                       FilterChip(
-                        label: Text(tag, style: const TextStyle(fontSize: 12)),
+                        label: Text(tag),
                         selected: bookTags.contains(tag),
                         onSelected: (selected) =>
                             selected ? _addTag(tag) : _removeTag(tag),
                       ),
                     ActionChip(
-                      label: Text(l10n.newCollection,
-                          style: const TextStyle(fontSize: 12)),
-                      avatar: const Icon(Icons.add, size: 15),
+                      label: Text(l10n.newCollection),
+                      avatar: const Icon(Icons.add, size: 16),
                       onPressed: _createTag,
                     ),
                   ],

@@ -459,7 +459,7 @@ abstract class AppLocalizations {
   /// Github section header
   ///
   /// In en, this message translates to:
-  /// **'Github'**
+  /// **'GitHub'**
   String get github;
 
   /// Link label to this fork
@@ -1539,7 +1539,7 @@ abstract class AppLocalizations {
   /// Onboarding notice heading that Anna's Archive shut down
   ///
   /// In en, this message translates to:
-  /// **'Anna\'s Archive has shut down 😢'**
+  /// **'Anna\'s Archive has shut down'**
   String get annaShutdownTitle;
 
   /// Onboarding notice body naming the libraries that still work
@@ -1547,6 +1547,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Searching and downloading from Anna\'s Archive no longer works. Library Genesis (LibGen), Z-Library and WeLib still work.'**
   String get annaShutdownBody;
+
+  /// Hint inside the main search field
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, author or ISBN'**
+  String get searchHint;
+
+  /// Snackbar when submitting an empty search query
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title, author or ISBN to search.'**
+  String get searchEmptyQuery;
+
+  /// Label for the type filter dropdown on the search page
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get filterType;
+
+  /// Label for the sort filter dropdown on the search page
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get filterSortBy;
+
+  /// Label for the file type filter dropdown on the search page
+  ///
+  /// In en, this message translates to:
+  /// **'File type'**
+  String get filterFileType;
+
+  /// Label for the publication year filter dropdown on the search page
+  ///
+  /// In en, this message translates to:
+  /// **'Year published'**
+  String get filterYearPublished;
+
+  /// Button that clears active search filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// Supporting line under the empty results message
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different spelling or choose another search source.'**
+  String get searchResultsEmptyHint;
+
+  /// Shown while the first page of results loads
+  ///
+  /// In en, this message translates to:
+  /// **'Searching the libraries...'**
+  String get loadingResults;
+
+  /// Empty library state heading
+  ///
+  /// In en, this message translates to:
+  /// **'Your library is empty'**
+  String get myLibraryEmptyTitle;
+
+  /// Empty library state explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Books you download will appear here. Search the libraries to find your first one.'**
+  String get myLibraryEmptyMessage;
+
+  /// Shown when local library filters hide every book
+  ///
+  /// In en, this message translates to:
+  /// **'No books match the current filters'**
+  String get noBooksMatchFilters;
+
+  /// Tooltip for syncing the library with its storage folder
+  ///
+  /// In en, this message translates to:
+  /// **'Sync library with storage folder'**
+  String get syncLibraryTooltip;
+
+  /// Tooltip for refreshing the library list
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh library'**
+  String get refreshLibraryTooltip;
+
+  /// Desktop hint at the bottom of the library list
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll down to sync library'**
+  String get scrollToSyncHint;
+
+  /// Tooltip for clearing the library search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearchTooltip;
+
+  /// Default subtitle under Storage Location in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Change where books are saved'**
+  String get storageLocationHint;
+
+  /// Settings tile title for exporting a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Export Backup'**
+  String get exportBackupTitle;
+
+  /// Settings tile subtitle for exporting a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings, books and instances to a JSON file'**
+  String get exportBackupSubtitle;
+
+  /// Settings tile title for importing a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Import Backup'**
+  String get importBackupTitle;
+
+  /// Settings tile subtitle for importing a backup
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a backup file (replaces current data)'**
+  String get importBackupSubtitle;
+
+  /// Description of the WeLib provider in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudflare-gated search and open book pages'**
+  String get welibProviderDescription;
+
+  /// Text attached to a shared backup file on mobile
+  ///
+  /// In en, this message translates to:
+  /// **'OpenlibExtended backup'**
+  String get backupShareText;
+
+  /// Version line shown at the bottom of settings
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
+
+  /// Heading above a book description
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// Tooltip for the share book button
+  ///
+  /// In en, this message translates to:
+  /// **'Share book'**
+  String get shareBook;
+
+  /// Snackbar when a fast download starts in the background
+  ///
+  /// In en, this message translates to:
+  /// **'Fast download started in background'**
+  String get fastDownloadStartedBackground;
+
+  /// Snackbar when an external link cannot be launched
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get openLinkFailed;
+
+  /// Header of the active downloads panel
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloadsTitle;
+
+  /// Download status: queued
+  ///
+  /// In en, this message translates to:
+  /// **'Queued'**
+  String get downloadQueued;
+
+  /// Download status: obtaining mirror links
+  ///
+  /// In en, this message translates to:
+  /// **'Getting mirrors...'**
+  String get downloadFetchingMirrors;
+
+  /// Download status: probing a mirror
+  ///
+  /// In en, this message translates to:
+  /// **'Finding mirror...'**
+  String get downloadFindingMirror;
+
+  /// Download status: downloading
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get downloadDownloading;
+
+  /// Download status: paused
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get downloadPaused;
+
+  /// Download status: verifying the file
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying'**
+  String get downloadVerifying;
+
+  /// Download status: completed
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get downloadCompleted;
+
+  /// Download status: failed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get downloadFailed;
+
+  /// Download status: cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get downloadCancelled;
+
+  /// Button that opens manual verification for a download
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// Fallback error when a download fails without a message
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed'**
+  String get downloadFailedDefault;
+
+  /// Progress label on onboarding pages
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String onboardingStep(int current, int total);
+
+  /// Heading of the reader help overlay
+  ///
+  /// In en, this message translates to:
+  /// **'Reader controls'**
+  String get readerHelpTitle;
+
+  /// Reader help item for keyboard navigation
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow keys'**
+  String get readerHelpKeys;
+
+  /// Reader help item for touch navigation
+  ///
+  /// In en, this message translates to:
+  /// **'Tap sides'**
+  String get readerHelpTapSides;
+
+  /// Reader help description for keyboard navigation
+  ///
+  /// In en, this message translates to:
+  /// **'Use Left/Right arrows to turn pages'**
+  String get readerHelpKeysBody;
+
+  /// Reader help description for touch navigation
+  ///
+  /// In en, this message translates to:
+  /// **'Tap left/right edges to turn pages'**
+  String get readerHelpTapSidesBody;
+
+  /// Reader help item for zooming
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get readerHelpZoom;
+
+  /// Reader help description for zoom on desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Use the zoom controls'**
+  String get readerHelpZoomDesktop;
+
+  /// Reader help description for zoom on mobile
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom (PDF)'**
+  String get readerHelpZoomMobile;
+
+  /// Reader help item for the reader menu
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get readerHelpMenu;
+
+  /// Reader help description for the menu on desktop
+  ///
+  /// In en, this message translates to:
+  /// **'Table of contents in the sidebar'**
+  String get readerHelpMenuDesktop;
+
+  /// Reader help description for the menu on mobile
+  ///
+  /// In en, this message translates to:
+  /// **'Tap center or swipe for the menu'**
+  String get readerHelpMenuMobile;
+
+  /// Heading above troubleshooting advice in error states
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get whatToDo;
+
+  /// Explanation recommending a VPN in error states
+  ///
+  /// In en, this message translates to:
+  /// **'A VPN can help bypass regional blocks and access the content.'**
+  String get vpnHint;
+
+  /// Body text of the manual verification dialog
+  ///
+  /// In en, this message translates to:
+  /// **'The site is asking you to verify that you\'re human. We\'ll open a browser window where you can complete the verification.'**
+  String get manualVerificationDialogBody;
+
+  /// Reminder shown inside the manual verification dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Once you complete the verification, return to the app and tap \'Try Again\'.'**
+  String get manualVerificationDialogNote;
+
+  /// Placeholder when a blocked page response is empty
+  ///
+  /// In en, this message translates to:
+  /// **'No content available'**
+  String get noContentAvailable;
+
+  /// Note appended when a raw response body is shortened
+  ///
+  /// In en, this message translates to:
+  /// **'... (truncated, {count} total characters)'**
+  String responseTruncated(int count);
+
+  /// Title of the mirrors page
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrors'**
+  String get mirrorsTitle;
+
+  /// Switch title for automatic mirror ordering
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic mirror order'**
+  String get automaticMirrorOrder;
+
+  /// Explanation when automatic mirror ordering is on
+  ///
+  /// In en, this message translates to:
+  /// **'Easiest protection first, then fastest. Recommended.'**
+  String get automaticMirrorOrderSubtitle;
+
+  /// Explanation when automatic mirror ordering is off
+  ///
+  /// In en, this message translates to:
+  /// **'Manual: use the arrows to set your own order.'**
+  String get manualMirrorOrderSubtitle;
+
+  /// Snackbar when mirror refresh made no changes
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror list is up to date'**
+  String get mirrorListUpToDate;
+
+  /// Snackbar after mirror refresh with a change count
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror list updated: {count} change(s)'**
+  String mirrorListUpdated(int count);
+
+  /// Snackbar when the mirror catalogue cannot be reached
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach open-slum.org - no mirror list available'**
+  String get mirrorListUnavailable;
+
+  /// Snackbar when mirror refresh throws an error
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh failed: {error}'**
+  String mirrorRefreshFailed(String error);
+
+  /// Footnote explaining the mirror list source on the mirrors page
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror addresses and their status come from open-slum.org and refresh automatically. A mirror reported DOWN is never contacted.'**
+  String get mirrorSourceNote;
+
+  /// Tooltip for moving a mirror up in manual order
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// Tooltip for moving a mirror down in manual order
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// Empty state title for a service with no mirrors
+  ///
+  /// In en, this message translates to:
+  /// **'No mirrors reported'**
+  String get noMirrorsReported;
+
+  /// Empty state explanation for a service with no mirrors
+  ///
+  /// In en, this message translates to:
+  /// **'open-slum.org has no entry (yet) or could not be reached.'**
+  String get noMirrorsReportedSubtitle;
+
+  /// Error title when mirrors fail to load
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load mirrors'**
+  String get couldNotLoadMirrors;
+
+  /// Supporting line under an empty catalog state
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get emptyStateRetryHint;
+
+  /// Tooltip for refreshing the mirror list
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh mirrors'**
+  String get refreshMirrorsTooltip;
 }
 
 class _AppLocalizationsDelegate

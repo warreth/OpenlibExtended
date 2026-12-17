@@ -31,7 +31,8 @@ void main() {
 
     test('proguard rules file is wired in', () {
       final releaseBlock = _releaseBuildType(gradle);
-      expect(releaseBlock, contains("getDefaultProguardFile('proguard-android-optimize.txt')"));
+      expect(releaseBlock,
+          contains("getDefaultProguardFile('proguard-android-optimize.txt')"));
       expect(releaseBlock, contains("'proguard-rules.pro'"));
     });
 
@@ -46,8 +47,7 @@ void main() {
       // gradle file must NOT carry one and the workflow must ask for
       // the split instead.
       expect(gradle, isNot(contains('splits')));
-      final workflow =
-          File('.github/workflows/build.yml').readAsStringSync();
+      final workflow = File('.github/workflows/build.yml').readAsStringSync();
       expect(workflow, contains('flutter build apk --split-per-abi'));
     });
   });
@@ -84,8 +84,8 @@ void main() {
   group('bundled assets audit', () {
     test('Nunito ships exactly the weights the app renders', () {
       final dir = Directory('google_fonts');
-      final fonts =
-          dir.listSync().map((f) => f.path.split('/').last).toList()..sort();
+      final fonts = dir.listSync().map((f) => f.path.split('/').last).toList()
+        ..sort();
       // FontWeight values used across lib/: 400 (normal), 500, 600, 700
       // (bold), 900 (w900). Nunito file names map to those weights.
       expect(fonts, [
@@ -95,6 +95,29 @@ void main() {
         'Nunito-Regular.ttf',
         'Nunito-SemiBold.ttf',
       ]);
+    });
+
+    test('pubspec registers the bundled Nunito weights as a font family', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync();
+      expect(pubspec, contains('family: Nunito'));
+      for (final weight in [
+        'Regular',
+        'Medium',
+        'SemiBold',
+        'Bold',
+        'Black',
+      ]) {
+        expect(pubspec, contains('asset: google_fonts/Nunito-$weight.ttf'));
+      }
+      expect(
+        pubspec,
+        isNot(
+          contains(
+            RegExp(r'^\s*-\s*google_fonts/\s*$', multiLine: true),
+          ),
+        ),
+        reason: 'the font files must ship once, through the fonts section',
+      );
     });
 
     test('every shipped asset is referenced by the app', () {

@@ -200,7 +200,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get version => 'Версия';
 
   @override
-  String get github => 'Github';
+  String get github => 'GitHub';
 
   @override
   String get thisForkByWarreth => 'Этот форк (от warreth)';
@@ -799,9 +799,260 @@ class AppLocalizationsRu extends AppLocalizations {
       'Недостающие обложки LibGen загружаются со страницы книги.';
 
   @override
-  String get annaShutdownTitle => 'Anna\'s Archive закрыт 😢';
+  String get annaShutdownTitle => 'Anna\'s Archive закрыт';
 
   @override
   String get annaShutdownBody =>
       'Поиск и скачивание с Anna\'s Archive больше не работают. Library Genesis (LibGen), Z-Library и WeLib по-прежнему работают.';
+
+  @override
+  String get searchHint => 'Поиск по названию, автору или ISBN';
+
+  @override
+  String get searchEmptyQuery =>
+      'Введите название, автора или ISBN для поиска.';
+
+  @override
+  String get filterType => 'Тип';
+
+  @override
+  String get filterSortBy => 'Сортировка';
+
+  @override
+  String get filterFileType => 'Тип файла';
+
+  @override
+  String get filterYearPublished => 'Год издания';
+
+  @override
+  String get clearFilters => 'Сбросить фильтры';
+
+  @override
+  String get searchResultsEmptyHint =>
+      'Попробуйте другое написание или выберите другой источник поиска.';
+
+  @override
+  String get loadingResults => 'Поиск по библиотекам...';
+
+  @override
+  String get myLibraryEmptyTitle => 'Ваша библиотека пуста';
+
+  @override
+  String get myLibraryEmptyMessage =>
+      'Скачанные книги появятся здесь. Найдите первую книгу через поиск по библиотекам.';
+
+  @override
+  String get noBooksMatchFilters =>
+      'Нет книг, соответствующих текущим фильтрам';
+
+  @override
+  String get syncLibraryTooltip =>
+      'Синхронизировать библиотеку с папкой хранения';
+
+  @override
+  String get refreshLibraryTooltip => 'Обновить библиотеку';
+
+  @override
+  String get scrollToSyncHint => 'Прокрутите вниз для синхронизации';
+
+  @override
+  String get clearSearchTooltip => 'Очистить поиск';
+
+  @override
+  String get storageLocationHint => 'Изменить место сохранения книг';
+
+  @override
+  String get exportBackupTitle => 'Экспорт резервной копии';
+
+  @override
+  String get exportBackupSubtitle =>
+      'Сохранить настройки, книги и экземпляры в файл JSON';
+
+  @override
+  String get importBackupTitle => 'Импорт резервной копии';
+
+  @override
+  String get importBackupSubtitle =>
+      'Восстановить из файла резервной копии (заменит текущие данные)';
+
+  @override
+  String get welibProviderDescription =>
+      'Поиск через Cloudflare и открытые страницы книг';
+
+  @override
+  String get backupShareText => 'Резервная копия OpenlibExtended';
+
+  @override
+  String versionLabel(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get descriptionLabel => 'Описание';
+
+  @override
+  String get shareBook => 'Поделиться книгой';
+
+  @override
+  String get fastDownloadStartedBackground =>
+      'Быстрая загрузка запущена в фоне';
+
+  @override
+  String get openLinkFailed => 'Не удалось открыть ссылку.';
+
+  @override
+  String get downloadsTitle => 'Загрузки';
+
+  @override
+  String get downloadQueued => 'В очереди';
+
+  @override
+  String get downloadFetchingMirrors => 'Получение зеркал...';
+
+  @override
+  String get downloadFindingMirror => 'Поиск зеркала...';
+
+  @override
+  String get downloadDownloading => 'Загрузка';
+
+  @override
+  String get downloadPaused => 'Приостановлено';
+
+  @override
+  String get downloadVerifying => 'Проверка';
+
+  @override
+  String get downloadCompleted => 'Завершено';
+
+  @override
+  String get downloadFailed => 'Ошибка';
+
+  @override
+  String get downloadCancelled => 'Отменено';
+
+  @override
+  String get verify => 'Проверить';
+
+  @override
+  String get downloadFailedDefault => 'Не удалось скачать';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Шаг $current из $total';
+  }
+
+  @override
+  String get readerHelpTitle => 'Управление читалкой';
+
+  @override
+  String get readerHelpKeys => 'Стрелки';
+
+  @override
+  String get readerHelpTapSides => 'Касание краёв';
+
+  @override
+  String get readerHelpKeysBody =>
+      'Используйте стрелки влево/вправо для перелистывания';
+
+  @override
+  String get readerHelpTapSidesBody =>
+      'Касайтесь левого/правого края для перелистывания';
+
+  @override
+  String get readerHelpZoom => 'Масштаб';
+
+  @override
+  String get readerHelpZoomDesktop => 'Используйте элементы масштабирования';
+
+  @override
+  String get readerHelpZoomMobile => 'Щипок для масштабирования (PDF)';
+
+  @override
+  String get readerHelpMenu => 'Меню';
+
+  @override
+  String get readerHelpMenuDesktop => 'Оглавление на боковой панели';
+
+  @override
+  String get readerHelpMenuMobile => 'Коснитесь центра или проведите для меню';
+
+  @override
+  String get whatToDo => 'Что делать';
+
+  @override
+  String get vpnHint =>
+      'VPN поможет обойти региональные блокировки и получить доступ к содержимому.';
+
+  @override
+  String get manualVerificationDialogBody =>
+      'Сайт просит подтвердить, что вы человек. Мы откроем окно браузера, где можно пройти проверку.';
+
+  @override
+  String get manualVerificationDialogNote =>
+      'После проверки вернитесь в приложение и нажмите «Повторить».';
+
+  @override
+  String get noContentAvailable => 'Содержимое недоступно';
+
+  @override
+  String responseTruncated(int count) {
+    return '... (обрезано, всего символов: $count)';
+  }
+
+  @override
+  String get mirrorsTitle => 'Зеркала';
+
+  @override
+  String get automaticMirrorOrder => 'Автоматический порядок зеркал';
+
+  @override
+  String get automaticMirrorOrderSubtitle =>
+      'Сначала простая защита, затем самые быстрые. Рекомендуется.';
+
+  @override
+  String get manualMirrorOrderSubtitle =>
+      'Вручную: используйте стрелки, чтобы задать свой порядок.';
+
+  @override
+  String get mirrorListUpToDate => 'Список зеркал актуален';
+
+  @override
+  String mirrorListUpdated(int count) {
+    return 'Список зеркал обновлён: изменений - $count';
+  }
+
+  @override
+  String get mirrorListUnavailable =>
+      'Не удалось связаться с open-slum.org - список зеркал недоступен';
+
+  @override
+  String mirrorRefreshFailed(String error) {
+    return 'Ошибка обновления: $error';
+  }
+
+  @override
+  String get mirrorSourceNote =>
+      'Адреса зеркал и их состояние берутся с open-slum.org и обновляются автоматически. Зеркало со статусом DOWN никогда не используется.';
+
+  @override
+  String get moveUp => 'Переместить вверх';
+
+  @override
+  String get moveDown => 'Переместить вниз';
+
+  @override
+  String get noMirrorsReported => 'Зеркала не указаны';
+
+  @override
+  String get noMirrorsReportedSubtitle =>
+      'У open-slum.org пока нет записи или сайт недоступен.';
+
+  @override
+  String get couldNotLoadMirrors => 'Не удалось загрузить зеркала';
+
+  @override
+  String get emptyStateRetryHint => 'Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get refreshMirrorsTooltip => 'Обновить зеркала';
 }

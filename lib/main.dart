@@ -92,9 +92,8 @@ void main(List<String> args) async {
 
   double coverSizeScale = 1.0;
   try {
-    var pref = await dataBase
-        .getPreference('coverSizeScale')
-        .catchError((e) => 1.0);
+    var pref =
+        await dataBase.getPreference('coverSizeScale').catchError((e) => 1.0);
     if (pref is num) {
       coverSizeScale = pref.toDouble();
     } else if (pref is String) {
@@ -163,18 +162,16 @@ void main(List<String> args) async {
   // Anna's Archive is disabled; its donation key is neither loaded nor
   // used. The preference and service code stay in place.
   String savedDonationKey = annasArchiveEnabled
-      ? await dataBase
-              .getPreference('donationKey')
-              .catchError((e) => '') as String? ??
+      ? await dataBase.getPreference('donationKey').catchError((e) => '')
+              as String? ??
           ''
       : '';
 
   // Load saved language override; empty or unknown values follow the
   // system locale.
-  final savedLocaleCode = await dataBase
-          .getPreference('locale')
-          .catchError((e) => '') as String? ??
-      '';
+  final savedLocaleCode =
+      await dataBase.getPreference('locale').catchError((e) => '') as String? ??
+          '';
   Locale? startLocale;
   final supported = AppLocalizations.supportedLocales;
   for (final locale in supported) {
@@ -426,18 +423,16 @@ class _MainScreenState extends ConsumerState<MainScreen>
           title: Text(
             AppLocalizations.of(context).enableNotifications,
             style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.secondary,
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           content: Text(
             AppLocalizations.of(context).notificationsExplanation,
             style: TextStyle(
               fontSize: 13,
-              color: Theme.of(context)
-                  .colorScheme
-                  .tertiary
-                  .withValues(alpha: 0.78),
+              height: 1.45,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           actions: [
@@ -449,14 +444,11 @@ class _MainScreenState extends ConsumerState<MainScreen>
               child: Text(
                 AppLocalizations.of(context).maybeLater,
                 style: TextStyle(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .tertiary
-                      .withValues(alpha: 0.67),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
-            TextButton(
+            FilledButton(
               onPressed: () async {
                 Navigator.of(context).pop();
                 // Request permission when user clicks Enable
@@ -466,13 +458,7 @@ class _MainScreenState extends ConsumerState<MainScreen>
                 await MyLibraryDb.instance
                     .savePreference('hasAskedNotificationPermission', 1);
               },
-              child: Text(
-                AppLocalizations.of(context).enable,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.secondary,
-                ),
-              ),
+              child: Text(AppLocalizations.of(context).enable),
             ),
           ],
         );

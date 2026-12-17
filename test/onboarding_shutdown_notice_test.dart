@@ -82,4 +82,43 @@ void main() {
     expect(find.text(l10n.supportThisApp), findsOneWidget);
     expect(find.text(l10n.annaShutdownTitle), findsNothing);
   });
+
+  testWidgets('theme step fits a 300px wide window without overflowing',
+      (tester) async {
+    tester.view.physicalSize = const Size(300, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: OnboardingPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final l10n =
+        AppLocalizations.of(tester.element(find.byType(OnboardingPage)));
+
+    Future<void> next() async {
+      await tester.tap(find.text(l10n.next));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    for (var i = 0; i < 5; i++) {
+      await next();
+    }
+
+    expect(find.text(l10n.chooseTheme), findsOneWidget);
+    expect(find.text(l10n.lightThemeShort), findsOneWidget);
+    expect(find.text(l10n.darkThemeShort), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

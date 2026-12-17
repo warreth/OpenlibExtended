@@ -17,6 +17,7 @@ import 'package:openlib/ui/components/book_info_widget.dart';
 import 'package:openlib/ui/components/error_widget.dart';
 import 'package:openlib/ui/components/file_buttons_widget.dart';
 import 'package:openlib/ui/components/snack_bar_widget.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 import 'package:openlib/ui/webview_page.dart';
 import 'package:openlib/state/state.dart'
     show
@@ -36,17 +37,19 @@ class BookInfoPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bookInfo = ref.watch(bookInfoProvider(url));
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
         actions: [
           bookInfo.maybeWhen(data: (data) {
             return IconButton(
+              tooltip: l10n.shareBook,
               icon: Icon(
-                Icons.share_sharp,
-                color: Theme.of(context).colorScheme.tertiary,
+                Icons.ios_share_rounded,
+                color: scheme.onSurfaceVariant,
+                size: 20,
               ),
-              iconSize: 19.0,
               onPressed: () async {
                 final outcome = await shareBook(
                     data.title, data.link, data.thumbnail ?? '',
@@ -79,15 +82,7 @@ class BookInfoPage extends ConsumerWidget {
           );
         },
         loading: () {
-          return Center(
-              child: SizedBox(
-            width: 25,
-            height: 25,
-            child: CircularProgressIndicator(
-              color: Theme.of(context).colorScheme.secondary,
-              strokeCap: StrokeCap.round,
-            ),
-          ));
+          return AppLoadingState(label: l10n.loading);
         },
       ),
     );
@@ -164,17 +159,14 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
               runSpacing: 8,
               children: [
                 // Button for "Add To My Library" (background download)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.secondary,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    textStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(44, 46),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 10),
                   ),
+                  icon: const Icon(Icons.download_rounded, size: 18),
+                  label: Text(AppLocalizations.of(context).addToMyLibrary),
                   onPressed: () async {
                     String? downloadUrl = widget.data.mirror;
                     bool isFastDownload = widget.data.isFastDownload;
@@ -250,8 +242,8 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                       if (donationKey.isNotEmpty && !isFastDownload) {
                         try {
                           final annasArchive = AnnasArchieve();
-                          final fastLink = await annasArchive.getFastDownloadUrl(
-                              widget.data.md5, donationKey);
+                          final fastLink = await annasArchive
+                              .getFastDownloadUrl(widget.data.md5, donationKey);
                           if (fastLink != null) {
                             downloadUrl = fastLink;
                             isFastDownload = true;
@@ -314,9 +306,10 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                           await downloadManager.addDownload(task);
 
                           if (context.mounted) {
+                            final l10n = AppLocalizations.of(context);
                             final message = isFastDownload
-                                ? 'Fast download started in background 🚀'
-                                : 'Download started in background';
+                                ? l10n.fastDownloadStartedBackground
+                                : l10n.downloadStartedBackground;
                             showSnackBar(
                               context: context,
                               message: message,
@@ -376,9 +369,10 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                         );
 
                         if (context.mounted) {
+                          final l10n = AppLocalizations.of(context);
                           final message = isFastDownload
-                              ? 'Fast download started in background 🚀'
-                              : 'Download started in background';
+                              ? l10n.fastDownloadStartedBackground
+                              : l10n.downloadStartedBackground;
                           showSnackBar(
                             context: context,
                             message: message,
@@ -397,23 +391,17 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                       }
                     }
                   },
-                  child: Text(AppLocalizations.of(context).addToMyLibrary),
                 ),
                 // Button for "Manual Download" (opens webview for captcha) - only shown if setting is enabled
                 if (showManualButton)
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      backgroundColor: Theme.of(context)
-                          .colorScheme
-                          .tertiary
-                          .withValues(alpha: 0.2),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 46),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                      ),
+                          horizontal: 18, vertical: 10),
                     ),
+                    icon: const Icon(Icons.travel_explore_rounded, size: 18),
+                    label: const Text('Manual Download'),
                     onPressed: () async {
                       final mirror = widget.data.mirror;
                       if (mirror == null || mirror.isEmpty) {
@@ -454,12 +442,6 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                                 .downloadLinksFailed);
                       }
                     },
-                    child: Text(
-                      'Manual Download',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.tertiary,
-                      ),
-                    ),
                   )
               ],
             ),
@@ -470,10 +452,7 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
         return Text(error.toString());
       },
       loading: () {
-        return CircularProgressIndicator(
-          color: Theme.of(context).colorScheme.secondary,
-          strokeCap: StrokeCap.round,
-        );
+        return AppLoadingState(compact: true);
       },
     );
   }

@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:openlib/l10n/app_localizations.dart';
 
 // Package imports:
-import 'package:flutter_svg/svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
@@ -15,6 +14,8 @@ import 'package:openlib/services/network_error.dart';
 import 'package:openlib/services/logger.dart';
 import 'package:openlib/services/platform_utils.dart';
 import 'package:openlib/ui/challenge_solver_page.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
+import 'package:openlib/ui/themes.dart';
 
 class CustomErrorWidget extends StatelessWidget {
   final Object error;
@@ -43,27 +44,31 @@ class CustomErrorWidget extends StatelessWidget {
     final networkError = _parseError(error);
 
     return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 40),
-            _buildErrorIcon(context, networkError.type),
-            const SizedBox(height: 24),
-            _buildErrorTitle(context, networkError),
-            const SizedBox(height: 16),
-            _buildSolutionCard(context, networkError),
-            const SizedBox(height: 24),
-            if (onRefresh != null) _buildRefreshButton(context),
-            const SizedBox(height: 16),
-            if (networkError.rawResponseBody != null)
-              _buildShowDetailsButton(context, networkError),
-            if (networkError.type == NetworkErrorType.cloudflareBlock)
-              _buildOpenBrowserButton(context),
-            const SizedBox(height: 20),
-          ],
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildErrorIcon(context, networkError.type),
+                const SizedBox(height: 20),
+                _buildErrorTitle(context, networkError),
+                const SizedBox(height: 18),
+                _buildSolutionCard(context, networkError),
+                const SizedBox(height: 20),
+                if (onRefresh != null) _buildRefreshButton(context),
+                const SizedBox(height: 10),
+                if (networkError.rawResponseBody != null)
+                  _buildShowDetailsButton(context, networkError),
+                if (networkError.type == NetworkErrorType.cloudflareBlock)
+                  _buildOpenBrowserButton(context),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -89,96 +94,76 @@ class CustomErrorWidget extends StatelessWidget {
     return NetworkError.fromException(error);
   }
 
-  // Build appropriate icon based on error type
-  Widget _buildErrorIcon(BuildContext context, NetworkErrorType type) {
-    String assetPath;
-    Color? iconColor;
-
+  IconData _iconForType(NetworkErrorType type) {
     switch (type) {
       case NetworkErrorType.noInternet:
+        return Icons.wifi_off_rounded;
+      case NetworkErrorType.cloudflareBlock:
+        return Icons.shield_rounded;
+      case NetworkErrorType.forbidden:
+        return Icons.block_rounded;
+      case NetworkErrorType.timeout:
+        return Icons.timer_off_rounded;
+      case NetworkErrorType.serverUnavailable:
+        return Icons.cloud_off_rounded;
+      case NetworkErrorType.rateLimited:
+        return Icons.speed_rounded;
       case NetworkErrorType.dnsError:
-        assetPath = "assets/no_internet.svg";
-        break;
+        return Icons.dns_rounded;
+      case NetworkErrorType.sslError:
+        return Icons.lock_open_rounded;
+      default:
+        return Icons.error_outline_rounded;
+    }
+  }
+
+  Color _accentForType(BuildContext context, NetworkErrorType type) {
+    switch (type) {
       case NetworkErrorType.cloudflareBlock:
       case NetworkErrorType.forbidden:
-        assetPath = "assets/error_fixing_bugs.svg";
-        iconColor = Colors.orange;
-        break;
-      case NetworkErrorType.timeout:
+      case NetworkErrorType.rateLimited:
+      case NetworkErrorType.dnsError:
+        return context.warningColor;
       case NetworkErrorType.serverUnavailable:
-        assetPath = "assets/error_fixing_bugs.svg";
-        break;
+        return context.colors.onSurfaceVariant;
+      case NetworkErrorType.noInternet:
+      case NetworkErrorType.timeout:
+      case NetworkErrorType.sslError:
       default:
-        assetPath = "assets/error_fixing_bugs.svg";
+        return context.colors.error;
     }
+  }
 
+  // Build appropriate icon based on error type
+  Widget _buildErrorIcon(BuildContext context, NetworkErrorType type) {
+    final accent = _accentForType(context, type);
     return Center(
-      child: SvgPicture.asset(
-        assetPath,
-        width: 180,
-        height: 180,
-        colorFilter: iconColor != null
-            ? ColorFilter.mode(iconColor, BlendMode.srcIn)
-            : null,
+      child: Container(
+        width: 88,
+        height: 88,
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: 0.10),
+          shape: BoxShape.circle,
+          border: Border.all(color: accent.withValues(alpha: 0.22)),
+        ),
+        child: Icon(_iconForType(type), size: 40, color: accent),
       ),
     );
   }
 
-  // Build error title with icon indicator
+  // Build error title
   Widget _buildErrorTitle(BuildContext context, NetworkError networkError) {
-    IconData iconData;
-    Color iconColor;
-
-    switch (networkError.type) {
-      case NetworkErrorType.noInternet:
-        iconData = Icons.wifi_off_rounded;
-        iconColor = Colors.red;
-        break;
-      case NetworkErrorType.cloudflareBlock:
-        iconData = Icons.shield_rounded;
-        iconColor = Colors.orange;
-        break;
-      case NetworkErrorType.forbidden:
-        iconData = Icons.block_rounded;
-        iconColor = Colors.red;
-        break;
-      case NetworkErrorType.timeout:
-        iconData = Icons.timer_off_rounded;
-        iconColor = Colors.amber;
-        break;
-      case NetworkErrorType.serverUnavailable:
-        iconData = Icons.cloud_off_rounded;
-        iconColor = Colors.grey;
-        break;
-      case NetworkErrorType.rateLimited:
-        iconData = Icons.speed_rounded;
-        iconColor = Colors.orange;
-        break;
-      case NetworkErrorType.dnsError:
-        iconData = Icons.dns_rounded;
-        iconColor = Colors.purple;
-        break;
-      case NetworkErrorType.sslError:
-        iconData = Icons.lock_open_rounded;
-        iconColor = Colors.red;
-        break;
-      default:
-        iconData = Icons.error_outline_rounded;
-        iconColor = Colors.red;
-    }
-
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       children: [
-        Icon(iconData, size: 48, color: iconColor),
-        const SizedBox(height: 12),
         Text(
           networkError.userMessage,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: scheme.onSurface,
+                height: 1.25,
+              ),
         ),
       ],
     );
@@ -186,20 +171,12 @@ class CustomErrorWidget extends StatelessWidget {
 
   // Build solution card with actionable advice
   Widget _buildSolutionCard(BuildContext context, NetworkError networkError) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final accent = _accentForType(context, networkError.type);
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.grey[850]
-            : _getBackgroundColorForType(networkError.type),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: _getBorderColorForType(networkError.type),
-          width: 1,
-        ),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -207,40 +184,38 @@ class CustomErrorWidget extends StatelessWidget {
             children: [
               Icon(
                 Icons.lightbulb_outline_rounded,
-                color: _getAccentColorForType(networkError.type),
-                size: 24,
+                color: accent,
+                size: 22,
               ),
               const SizedBox(width: 8),
               Text(
-                "What to do",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: _getAccentColorForType(networkError.type),
-                ),
+                l10n.whatToDo,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: accent,
+                    ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             networkError.solution,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.5,
-              color: isDark ? Colors.grey[300] : Colors.grey[800],
-            ),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  height: 1.5,
+                  color: scheme.onSurface,
+                ),
           ),
           // Challenge solving failed invisibly on this device: point at
           // the background-verification toggle in settings.
           if (networkError.type == NetworkErrorType.cloudflareBlock) ...[
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context).backgroundVerificationFix,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.4,
-                color: isDark ? Colors.orange[200] : Colors.orange[800],
-              ),
+              l10n.backgroundVerificationFix,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    height: 1.4,
+                    color: context.warningColor,
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
           ],
           // Show VPN recommendation prominently for blocked content
@@ -257,16 +232,17 @@ class CustomErrorWidget extends StatelessWidget {
 
   // Build VPN recommendation banner
   Widget _buildVpnRecommendation(BuildContext context) {
+    final info = context.infoColor;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.blue.withAlpha(30),
+        color: info.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.withAlpha(80)),
+        border: Border.all(color: info.withValues(alpha: 0.28)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.vpn_key_rounded, color: Colors.blue, size: 32),
+          Icon(Icons.vpn_key_rounded, color: info, size: 26),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -274,19 +250,18 @@ class CustomErrorWidget extends StatelessWidget {
               children: [
                 Text(
                   AppLocalizations.of(context).tryUsingVpn,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Colors.blue,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: info,
+                      ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
-                  "A VPN can help bypass regional blocks and access the content.",
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.blue[800],
-                  ),
+                  AppLocalizations.of(context).vpnHint,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        height: 1.35,
+                      ),
                 ),
               ],
             ),
@@ -303,14 +278,6 @@ class CustomErrorWidget extends StatelessWidget {
         onPressed: onRefresh,
         icon: const Icon(Icons.refresh_rounded),
         label: Text(AppLocalizations.of(context).tryAgain),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Theme.of(context).colorScheme.secondary,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(25),
-          ),
-        ),
       ),
     );
   }
@@ -318,14 +285,14 @@ class CustomErrorWidget extends StatelessWidget {
   // Build show details button for advanced users
   Widget _buildShowDetailsButton(
       BuildContext context, NetworkError networkError) {
+    final scheme = Theme.of(context).colorScheme;
     return Center(
       child: TextButton.icon(
         onPressed: () => _showDetailsDialog(context, networkError),
         icon: const Icon(Icons.info_outline_rounded, size: 18),
-        label: Text(
-            AppLocalizations.of(context).showBlockedContent),
+        label: Text(AppLocalizations.of(context).showBlockedContent),
         style: TextButton.styleFrom(
-          foregroundColor: Colors.grey[600],
+          foregroundColor: scheme.onSurfaceVariant,
         ),
       ),
     );
@@ -338,14 +305,6 @@ class CustomErrorWidget extends StatelessWidget {
         onPressed: () => _openInBrowser(context),
         icon: const Icon(Icons.open_in_browser_rounded),
         label: Text(AppLocalizations.of(context).verifyInBrowser),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.orange,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
       ),
     );
   }
@@ -354,86 +313,87 @@ class CustomErrorWidget extends StatelessWidget {
   void _openInBrowser(BuildContext context) {
     final networkError = _parseError(error);
     final targetUrl = networkError.blockedUrl;
-    
+
     // Show dialog with embedded and system browser options
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.security_rounded, color: Colors.orange),
-            const SizedBox(width: 12),
-            Text(AppLocalizations.of(context)
-                .manualVerificationRequired),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        final scheme = Theme.of(context).colorScheme;
+        final info = context.infoColor;
+        return AlertDialog(
+          title: Row(
             children: [
-              Text(
-                "The site is asking you to verify that you're human. We'll open a browser window where you can complete the verification.",
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.blue[50],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue[200]!),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_rounded, color: Colors.blue[700]),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        "Once you complete the verification, return to the app and tap 'Try Again'.",
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.blue[700],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              Icon(Icons.security_rounded, color: context.warningColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(l10n.manualVerificationRequired),
               ),
             ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).cancel),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.manualVerificationDialogBody,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: info.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: info.withValues(alpha: 0.25)),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_rounded, color: info),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.manualVerificationDialogNote,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          if (targetUrl != null)
-            OutlinedButton.icon(
-              onPressed: () async {
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.cancel),
+            ),
+            if (targetUrl != null)
+              OutlinedButton.icon(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  final uri = Uri.parse(targetUrl);
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+                icon: const Icon(Icons.language, size: 18),
+                label: Text(l10n.systemBrowser),
+              ),
+            ElevatedButton.icon(
+              onPressed: () {
                 Navigator.pop(context);
-                final uri = Uri.parse(targetUrl);
-                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                // Trigger webview for verification
+                _triggerBrowserVerification(context);
               },
-              icon: const Icon(Icons.language),
-              label: Text(
-                  AppLocalizations.of(context).systemBrowser),
+              icon: const Icon(Icons.open_in_browser_rounded, size: 18),
+              label: Text(l10n.embeddedBrowser),
             ),
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.pop(context);
-              // Trigger webview for verification
-              _triggerBrowserVerification(context);
-            },
-            icon: const Icon(Icons.open_in_browser),
-            label: Text(
-                AppLocalizations.of(context).embeddedBrowser),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-            ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 
@@ -448,8 +408,7 @@ class CustomErrorWidget extends StatelessWidget {
     if (targetUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)
-              .unableToOpenVerification),
+          content: Text(AppLocalizations.of(context).unableToOpenVerification),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -468,8 +427,7 @@ class CustomErrorWidget extends StatelessWidget {
         }
       });
     } else {
-      launchUrl(Uri.parse(targetUrl),
-          mode: LaunchMode.externalApplication);
+      launchUrl(Uri.parse(targetUrl), mode: LaunchMode.externalApplication);
     }
   }
 
@@ -477,134 +435,85 @@ class CustomErrorWidget extends StatelessWidget {
   void _showDetailsDialog(BuildContext context, NetworkError networkError) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Row(
-          children: [
-            const Icon(Icons.code_rounded, size: 24),
-            const SizedBox(width: 8),
-            Text(AppLocalizations.of(context)
-                .blockedPageContent),
-          ],
-        ),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (networkError.technicalDetails != null) ...[
-                  Text(
-                    "Error: ${networkError.technicalDetails}",
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        final scheme = Theme.of(context).colorScheme;
+        return AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.code_rounded, size: 22),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.blockedPageContent)),
+            ],
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (networkError.technicalDetails != null) ...[
+                    Text(
+                      "Error: ${networkError.technicalDetails}",
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSurface,
+                          ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: SelectableText(
+                      _formatResponseBody(
+                        networkError.rawResponseBody ?? l10n.noContentAvailable,
+                        l10n,
+                      ),
+                      style: TextStyle(
+                        fontFamily: "monospace",
+                        fontSize: 11,
+                        color: scheme.onSurface,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 12),
                 ],
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[100],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: SelectableText(
-                    _formatResponseBody(
-                        networkError.rawResponseBody ?? "No content available"),
-                    style: const TextStyle(
-                      fontFamily: "monospace",
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(
-                text: networkError.rawResponseBody ?? "",
-              ));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                    content: Text(
-                        AppLocalizations.of(context).copiedToClipboard)),
-              );
-            },
-            child: Text(AppLocalizations.of(context).copy),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).close),
-          ),
-        ],
-      ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Clipboard.setData(ClipboardData(
+                  text: networkError.rawResponseBody ?? "",
+                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.copiedToClipboard)),
+                );
+              },
+              child: Text(l10n.copy),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.close),
+            ),
+          ],
+        );
+      },
     );
   }
 
   // Format response body for display
-  String _formatResponseBody(String body) {
+  String _formatResponseBody(String body, AppLocalizations l10n) {
     // Limit length for display
     if (body.length > 3000) {
-      return "${body.substring(0, 3000)}\n\n... (truncated, ${body.length} total characters)";
+      return "${body.substring(0, 3000)}\n\n${l10n.responseTruncated(body.length)}";
     }
     return body;
-  }
-
-  // Get background color based on error type
-  Color _getBackgroundColorForType(NetworkErrorType type) {
-    switch (type) {
-      case NetworkErrorType.cloudflareBlock:
-      case NetworkErrorType.forbidden:
-        return Colors.orange.withAlpha(25);
-      case NetworkErrorType.noInternet:
-      case NetworkErrorType.dnsError:
-        return Colors.red.withAlpha(20);
-      case NetworkErrorType.timeout:
-      case NetworkErrorType.rateLimited:
-        return Colors.amber.withAlpha(25);
-      case NetworkErrorType.serverUnavailable:
-        return Colors.grey.withAlpha(30);
-      default:
-        return Colors.grey.withAlpha(25);
-    }
-  }
-
-  // Get border color based on error type
-  Color _getBorderColorForType(NetworkErrorType type) {
-    switch (type) {
-      case NetworkErrorType.cloudflareBlock:
-      case NetworkErrorType.forbidden:
-        return Colors.orange.withAlpha(60);
-      case NetworkErrorType.noInternet:
-      case NetworkErrorType.dnsError:
-        return Colors.red.withAlpha(50);
-      case NetworkErrorType.timeout:
-      case NetworkErrorType.rateLimited:
-        return Colors.amber.withAlpha(60);
-      default:
-        return Colors.grey.withAlpha(50);
-    }
-  }
-
-  // Get accent color based on error type
-  Color _getAccentColorForType(NetworkErrorType type) {
-    switch (type) {
-      case NetworkErrorType.cloudflareBlock:
-      case NetworkErrorType.forbidden:
-        return Colors.orange[700]!;
-      case NetworkErrorType.noInternet:
-      case NetworkErrorType.dnsError:
-        return Colors.red[700]!;
-      case NetworkErrorType.timeout:
-      case NetworkErrorType.rateLimited:
-        return Colors.amber[800]!;
-      default:
-        return Colors.grey[700]!;
-    }
   }
 }
 
@@ -634,7 +543,7 @@ class ErrorSnackbar {
         ),
         action: onRetry != null
             ? SnackBarAction(
-                label: "Retry",
+                label: AppLocalizations.of(context).retry,
                 onPressed: onRetry,
               )
             : null,

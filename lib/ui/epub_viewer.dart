@@ -83,9 +83,7 @@ class _EpubViewState extends ConsumerState<EpubViewerWidget> {
       error: (error, stack) {
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: Theme.of(context).colorScheme.primary,
             title: Text(AppLocalizations.of(context).appTitle),
-            titleTextStyle: Theme.of(context).textTheme.displayLarge,
           ),
           body: Center(child: Text(error.toString())),
         );
@@ -93,9 +91,7 @@ class _EpubViewState extends ConsumerState<EpubViewerWidget> {
       loading: () {
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: Theme.of(context).colorScheme.primary,
             title: Text(AppLocalizations.of(context).appTitle),
-            titleTextStyle: Theme.of(context).textTheme.displayLarge,
           ),
           body: Center(
             child: SizedBox(
@@ -352,19 +348,17 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
   Widget build(BuildContext context) {
     // Watch for saved position
     final positionAsync = ref.watch(getBookPosition(widget.fileName));
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        // Use surface color in dark mode so it's not white
-        backgroundColor: isDarkMode
-            ? Theme.of(context).colorScheme.surface
-            : Theme.of(context).colorScheme.primary,
         title: Text(AppLocalizations.of(context).appTitle),
-        titleTextStyle: Theme.of(context).textTheme.displayLarge,
+        titleTextStyle:
+            textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back,
-              color: Theme.of(context).colorScheme.tertiary),
+          icon: Icon(Icons.arrow_back_rounded, color: scheme.onSurface),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
@@ -381,7 +375,7 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
                     : _ttsState == TtsState.paused
                         ? Icons.play_circle
                         : Icons.volume_up,
-                color: Theme.of(context).colorScheme.tertiary,
+                color: scheme.onSurfaceVariant,
               ),
               onPressed: _toggleTts,
             ),
@@ -401,7 +395,7 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w900,
-                  color: Theme.of(context).colorScheme.tertiary,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               onPressed: _cycleTtsRate,
@@ -418,7 +412,7 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w900,
-              color: Theme.of(context).colorScheme.tertiary,
+              color: scheme.onSurfaceVariant,
             ),
           ),
           IconButton(
@@ -470,11 +464,9 @@ class _EpubViewerState extends ConsumerState<EpubViewer> {
                     builders: EpubViewBuilders<DefaultBuilderOptions>(
                       options: DefaultBuilderOptions(
                         textStyle: TextStyle(
-                          height: 1.25,
+                          height: 1.35,
                           fontSize: _fontSize,
-                          color: isDarkMode
-                              ? const Color(0xfff5f5f5)
-                              : Colors.black,
+                          color: scheme.onSurface,
                         ),
                       ),
                       chapterDividerBuilder: (_) => const Divider(),

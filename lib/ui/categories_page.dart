@@ -1,15 +1,15 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
-import 'package:openlib/ui/extensions.dart';
+import 'package:openlib/l10n/app_localizations.dart';
 import 'package:openlib/ui/results_page.dart';
 import 'package:openlib/ui/components/error_widget.dart';
 import 'package:openlib/ui/components/book_grid.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 import 'package:openlib/state/state.dart'
     show getSubCategoryTypeList, enableFiltersState, coverSizeScaleProvider;
 
@@ -161,13 +161,6 @@ List<CategoryBook> categoriesTypeValues = [
       tag: "list/tag/queer"),
   CategoryBook(
       info:
-          "Works based on factual information, including essays, biographies, and documentaries.",
-      thumbnail:
-          "https://raw.githubusercontent.com/Nav-jangra/images/refs/heads/main/21%20nonfictino.jpeg",
-      title: "Nonfiction",
-      tag: "list/tag/nonfiction"),
-  CategoryBook(
-      info:
           "Novels combining romantic plots set against a historical backdrop.",
       thumbnail:
           "https://raw.githubusercontent.com/Nav-jangra/images/refs/heads/main/22%20historical%20romance.jpeg",
@@ -230,43 +223,38 @@ class GenresPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = categoriesTypeValues;
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.only(left: 5, right: 5, top: 10),
-        child: CustomScrollView(
-          slivers: <Widget>[
-            SliverPadding(
-              padding: const EdgeInsets.only(left: 5, right: 5, top: 10),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (BuildContext context, int index) {
-                    final category = categories[index];
-                    return BookInfoCard(
-                      title: category.title,
-                      thumbnail: category.thumbnail,
-                      info: category.info,
-                      onClick: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (BuildContext context) {
-                              return CategoryListingPage(
-                                url: category.tag,
-                                title: category.title,
-                              );
-                            },
-                          ),
-                        );
-                      },
+    return CustomScrollView(
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+          sliver: SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (BuildContext context, int index) {
+                final category = categories[index];
+                return BookInfoCard(
+                  title: category.title,
+                  thumbnail: category.thumbnail,
+                  info: category.info,
+                  onClick: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (BuildContext context) {
+                          return CategoryListingPage(
+                            url: category.tag,
+                            title: category.title,
+                          );
+                        },
+                      ),
                     );
                   },
-                  childCount: categories.length,
-                ),
-              ),
+                );
+              },
+              childCount: categories.length,
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -286,88 +274,68 @@ class BookInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onClick,
-      child: Container(
-        width: double.infinity,
-        height: 120,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
-        margin: const EdgeInsets.only(bottom: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            CachedNetworkImage(
-              height: 120,
-              width: 90,
-              imageUrl: thumbnail,
-              imageBuilder: (context, imageProvider) => Container(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(5)),
-                  image: DecorationImage(
-                    image: imageProvider,
-                    fit: BoxFit.fill,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onClick,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                BookCover(
+                  imageUrl: thumbnail,
+                  width: 64,
+                  height: 88,
+                  borderRadius: 10,
+                  showShadow: false,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: scheme.onSurface,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        info,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.35,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              placeholder: (context, url) => Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  color: "#F8C0C8".toColor(),
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: scheme.onSurfaceVariant,
+                  size: 22,
                 ),
-                height: 120,
-                width: 90,
-              ),
-              errorWidget: (context, url, error) {
-                return Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(5),
-                    color: "#F8C0C8".toColor(),
-                  ),
-                  height: 120,
-                  width: 90,
-                  child: const Center(
-                    child: Icon(Icons.image_rounded),
-                  ),
-                );
-              },
+              ],
             ),
-            Expanded(
-                child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.tertiary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 2,
-                    ),
-                    Text(
-                      info,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color:
-                            Theme.of(context).textTheme.headlineMedium?.color,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 3,
-                    ),
-                  ],
-                ),
-              ),
-            ))
-          ],
+          ),
         ),
       ),
     );
@@ -386,15 +354,27 @@ class CategoryListingPage extends ConsumerWidget {
     final coverSizeScale = ref.watch(coverSizeScaleProvider);
     return Scaffold(
         appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          title: Text(title),
-          titleTextStyle: Theme.of(context).textTheme.displayLarge,
+          title: Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
         ),
         body: booksBasedOnGenre.when(
             skipLoadingOnRefresh: false,
             data: (data) {
+              if (data.isEmpty) {
+                final l10n = AppLocalizations.of(context);
+                return AppEmptyState(
+                  icon: Icons.menu_book_rounded,
+                  title: l10n.noResultsFound,
+                  message: l10n.emptyStateRetryHint,
+                  scrollable: true,
+                );
+              }
               return Padding(
-                padding: const EdgeInsets.only(left: 5, right: 5, top: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
                     final metrics = BookGridMetrics.forWidth(
@@ -404,102 +384,25 @@ class CategoryListingPage extends ConsumerWidget {
                     return CustomScrollView(
                       slivers: [
                         SliverPadding(
-                          padding: const EdgeInsets.all(5),
+                          padding: const EdgeInsets.only(top: 8, bottom: 16),
                           sliver: SliverGrid(
                             gridDelegate: metrics.gridDelegate,
                             delegate: SliverChildBuilderDelegate(
                               (BuildContext context, int index) {
-                                return InkWell(
+                                return BookGridItem(
+                                  title: data[index].title ?? '',
+                                  coverUrl: data[index].thumbnail ?? '',
+                                  metrics: metrics,
                                   onTap: () {
                                     ref
                                         .read(enableFiltersState.notifier)
                                         .state = false;
-                                    Navigator.push(context,
-                                        MaterialPageRoute(
-                                            builder: (BuildContext context) {
+                                    Navigator.push(context, MaterialPageRoute(
+                                        builder: (BuildContext context) {
                                       return ResultPage(
                                           searchQuery: data[index].title!);
                                     }));
                                   },
-                                  child: SizedBox(
-                                    width: double.infinity,
-                                    height: double.infinity,
-                                    child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          CachedNetworkImage(
-                                            height: metrics.coverHeight,
-                                            width: metrics.coverWidth,
-                                            imageUrl: data[index].thumbnail!,
-                                            imageBuilder:
-                                                (context, imageProvider) =>
-                                                    Container(
-                                              decoration: BoxDecoration(
-                                                boxShadow: const [
-                                                  BoxShadow(
-                                                      color: Colors.grey,
-                                                      spreadRadius: 0.1,
-                                                      blurRadius: 1)
-                                                ],
-                                                borderRadius:
-                                                    const BorderRadius.all(
-                                                        Radius.circular(5)),
-                                                image: DecorationImage(
-                                                  image: imageProvider,
-                                                  fit: BoxFit.fill,
-                                                ),
-                                              ),
-                                            ),
-                                            placeholder: (context, url) =>
-                                                Container(
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(5),
-                                                color: "#E3E8E9".toColor(),
-                                              ),
-                                              height: metrics.coverHeight,
-                                              width: metrics.coverWidth,
-                                            ),
-                                            errorWidget:
-                                                (context, url, error) {
-                                              return Container(
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(5),
-                                                  color: Colors.grey,
-                                                ),
-                                                height: metrics.coverHeight,
-                                                width: metrics.coverWidth,
-                                                child: const Center(
-                                                  child: Icon(
-                                                      Icons.image_rounded),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                          Flexible(
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(
-                                                  top: 4),
-                                              child: SizedBox(
-                                                width: metrics.coverWidth,
-                                                child: Text(
-                                                  data[index].title!,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .displayMedium,
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ]),
-                                  ),
                                 );
                               },
                               childCount: data.length,
@@ -516,22 +419,14 @@ class CategoryListingPage extends ConsumerWidget {
               return CustomErrorWidget(
                 error: error,
                 stackTrace: StackTrace.empty,
-                // onRefresh: () {
-                //   // ignore: unused_result
-                //   ref.refresh(getbooksBasedOnGenre);
-                // },
+                onRefresh: () {
+                  // ignore: unused_result
+                  ref.refresh(getSubCategoryTypeList(url));
+                },
               );
             },
             loading: () {
-              return Center(
-                  child: SizedBox(
-                width: 25,
-                height: 25,
-                child: CircularProgressIndicator(
-                  color: Theme.of(context).colorScheme.secondary,
-                  strokeCap: StrokeCap.round,
-                ),
-              ));
+              return const AppLoadingState();
             }));
   }
 }

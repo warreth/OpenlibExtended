@@ -14,9 +14,11 @@ import 'package:openlib/services/share_book.dart';
 import 'package:openlib/state/state.dart'
     show libraryBooksProvider, myLibraryProvider;
 import 'package:openlib/ui/components/book_info_widget.dart';
+import 'package:openlib/ui/components/error_widget.dart';
 import 'package:openlib/ui/components/file_buttons_widget.dart';
 import 'package:openlib/ui/components/reading_status_selector.dart';
 import 'package:openlib/ui/components/snack_bar_widget.dart';
+import 'package:openlib/ui/components/ui_kit.dart';
 
 final libraryBookDetailsProvider = Provider((ref) => LibraryBookDetails());
 
@@ -30,7 +32,7 @@ class BookPage extends ConsumerStatefulWidget {
 }
 
 class _BookPageState extends ConsumerState<BookPage> {
-  late final Future<MyBook?> bookInfo;
+  late Future<MyBook?> bookInfo;
   MyBook? _refreshedBook;
   String? _fileName;
   ReadingStatus _status = ReadingStatus.unread;
@@ -44,7 +46,15 @@ class _BookPageState extends ConsumerState<BookPage> {
 
   Future<MyBook?> _loadBook() async {
     final details = ref.read(libraryBookDetailsProvider);
-    final book = await details.load(widget.id);
+    final MyBook? book;
+    try {
+      book = await details.load(widget.id);
+    } catch (error) {
+      // Local library failures can carry storage paths and SQL details.
+      // Keep only the error type so exported diagnostics carry no private
+      // library information.
+      throw StateError('Library book load failed (${error.runtimeType})');
+    }
     if (book != null) {
       _fileName = book.getFileName();
       // The page renders without waiting on the status read; the menu
@@ -110,7 +120,6 @@ class _BookPageState extends ConsumerState<BookPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
         actions: [
           FutureBuilder<MyBook?>(
               future: bookInfo,
@@ -121,9 +130,9 @@ class _BookPageState extends ConsumerState<BookPage> {
                   tooltip: l10n.readingStatus,
                   icon: Icon(
                     Icons.checklist_rtl,
-                    color: Theme.of(context).colorScheme.tertiary,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  iconSize: 19.0,
+                  iconSize: 20,
                   initialValue: _status,
                   onSelected: _setStatus,
                   itemBuilder: (BuildContext menuContext) => [
@@ -154,11 +163,12 @@ class _BookPageState extends ConsumerState<BookPage> {
                     snapshot.data?.title != null &&
                     snapshot.data?.link != null) {
                   return IconButton(
+                    tooltip: AppLocalizations.of(context).shareBook,
                     icon: Icon(
-                      Icons.share_sharp,
-                      color: Theme.of(context).colorScheme.tertiary,
+                      Icons.ios_share_rounded,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    iconSize: 19.0,
+                    iconSize: 20,
                     onPressed: () async {
                       final outcome = await shareBook(snapshot.data!.title,
                           snapshot.data!.link, snapshot.data?.thumbnail ?? '',
@@ -184,6 +194,9 @@ class _BookPageState extends ConsumerState<BookPage> {
           return FutureBuilder(
               future: bookInfo,
               builder: (BuildContext context, AsyncSnapshot<MyBook?> snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const AppLoadingState(compact: true);
+                }
                 if (snapshot.hasData) {
                   return BookInfoWidget(
                       data: _refreshedBook ?? snapshot.data,
@@ -196,18 +209,15 @@ class _BookPageState extends ConsumerState<BookPage> {
                         },
                       ));
                 } else if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.toString()),
+                  return CustomErrorWidget(
+                    error: snapshot.error!,
+                    stackTrace: StackTrace.empty,
+                    onRefresh: () => setState(() {
+                      bookInfo = _loadBook();
+                    }),
                   );
                 } else {
-                  return Center(
-                      child: SizedBox(
-                    width: 25,
-                    height: 25,
-                    child: CircularProgressIndicator(
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ));
+                  return const AppLoadingState(compact: true);
                 }
               });
         },

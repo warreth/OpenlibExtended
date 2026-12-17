@@ -199,7 +199,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get version => 'Version';
 
   @override
-  String get github => 'Github';
+  String get github => 'GitHub';
 
   @override
   String get thisForkByWarreth => 'Ce fork (par warreth)';
@@ -805,9 +805,263 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les couvertures LibGen manquantes sont récupérées depuis la page détaillée du livre.';
 
   @override
-  String get annaShutdownTitle => 'Anna\'s Archive a fermé ses portes 😢';
+  String get annaShutdownTitle => 'Anna\'s Archive a fermé ses portes';
 
   @override
   String get annaShutdownBody =>
       'La recherche et les téléchargements sur Anna\'s Archive ne fonctionnent plus. Library Genesis (LibGen), Z-Library et WeLib fonctionnent toujours.';
+
+  @override
+  String get searchHint => 'Rechercher par titre, auteur ou ISBN';
+
+  @override
+  String get searchEmptyQuery =>
+      'Saisissez un titre, un auteur ou un ISBN pour lancer la recherche.';
+
+  @override
+  String get filterType => 'Type';
+
+  @override
+  String get filterSortBy => 'Trier par';
+
+  @override
+  String get filterFileType => 'Type de fichier';
+
+  @override
+  String get filterYearPublished => 'Année de publication';
+
+  @override
+  String get clearFilters => 'Effacer les filtres';
+
+  @override
+  String get searchResultsEmptyHint =>
+      'Essayez une autre orthographe ou choisissez une autre source de recherche.';
+
+  @override
+  String get loadingResults => 'Recherche dans les bibliothèques...';
+
+  @override
+  String get myLibraryEmptyTitle => 'Votre bibliothèque est vide';
+
+  @override
+  String get myLibraryEmptyMessage =>
+      'Les livres téléchargés apparaîtront ici. Recherchez dans les bibliothèques pour trouver votre premier livre.';
+
+  @override
+  String get noBooksMatchFilters =>
+      'Aucun livre ne correspond aux filtres actifs';
+
+  @override
+  String get syncLibraryTooltip =>
+      'Synchroniser la bibliothèque avec le dossier de stockage';
+
+  @override
+  String get refreshLibraryTooltip => 'Actualiser la bibliothèque';
+
+  @override
+  String get scrollToSyncHint => 'Faites défiler vers le bas pour synchroniser';
+
+  @override
+  String get clearSearchTooltip => 'Effacer la recherche';
+
+  @override
+  String get storageLocationHint =>
+      'Modifier l\'emplacement des livres enregistrés';
+
+  @override
+  String get exportBackupTitle => 'Exporter la sauvegarde';
+
+  @override
+  String get exportBackupSubtitle =>
+      'Enregistrer les réglages, livres et instances dans un fichier JSON';
+
+  @override
+  String get importBackupTitle => 'Importer une sauvegarde';
+
+  @override
+  String get importBackupSubtitle =>
+      'Restaurer depuis un fichier de sauvegarde (remplace les données actuelles)';
+
+  @override
+  String get welibProviderDescription =>
+      'Recherche protégée par Cloudflare et pages de livres ouvertes';
+
+  @override
+  String get backupShareText => 'Sauvegarde OpenlibExtended';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get shareBook => 'Partager le livre';
+
+  @override
+  String get fastDownloadStartedBackground =>
+      'Téléchargement rapide lancé en arrière-plan';
+
+  @override
+  String get openLinkFailed => 'Impossible d\'ouvrir le lien.';
+
+  @override
+  String get downloadsTitle => 'Téléchargements';
+
+  @override
+  String get downloadQueued => 'En attente';
+
+  @override
+  String get downloadFetchingMirrors => 'Chargement des miroirs...';
+
+  @override
+  String get downloadFindingMirror => 'Recherche d\'un miroir...';
+
+  @override
+  String get downloadDownloading => 'Téléchargement';
+
+  @override
+  String get downloadPaused => 'En pause';
+
+  @override
+  String get downloadVerifying => 'Vérification';
+
+  @override
+  String get downloadCompleted => 'Terminé';
+
+  @override
+  String get downloadFailed => 'Échoué';
+
+  @override
+  String get downloadCancelled => 'Annulé';
+
+  @override
+  String get verify => 'Vérifier';
+
+  @override
+  String get downloadFailedDefault => 'Échec du téléchargement';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Étape $current sur $total';
+  }
+
+  @override
+  String get readerHelpTitle => 'Commandes du lecteur';
+
+  @override
+  String get readerHelpKeys => 'Flèches';
+
+  @override
+  String get readerHelpTapSides => 'Touchez les côtés';
+
+  @override
+  String get readerHelpKeysBody =>
+      'Utilisez les flèches gauche/droite pour tourner les pages';
+
+  @override
+  String get readerHelpTapSidesBody =>
+      'Touchez les bords gauche/droit pour tourner les pages';
+
+  @override
+  String get readerHelpZoom => 'Zoom';
+
+  @override
+  String get readerHelpZoomDesktop => 'Utilisez les commandes de zoom';
+
+  @override
+  String get readerHelpZoomMobile => 'Pincez pour zoomer (PDF)';
+
+  @override
+  String get readerHelpMenu => 'Menu';
+
+  @override
+  String get readerHelpMenuDesktop =>
+      'Table des matières dans la barre latérale';
+
+  @override
+  String get readerHelpMenuMobile =>
+      'Touchez le centre ou balayez pour le menu';
+
+  @override
+  String get whatToDo => 'Que faire';
+
+  @override
+  String get vpnHint =>
+      'Un VPN peut aider à contourner les blocages régionaux et à accéder au contenu.';
+
+  @override
+  String get manualVerificationDialogBody =>
+      'Le site vous demande de vérifier que vous êtes humain. Nous allons ouvrir une fenêtre de navigateur pour effectuer la vérification.';
+
+  @override
+  String get manualVerificationDialogNote =>
+      'Une fois la vérification terminée, revenez dans l\'application et appuyez sur « Réessayer ».';
+
+  @override
+  String get noContentAvailable => 'Aucun contenu disponible';
+
+  @override
+  String responseTruncated(int count) {
+    return '... (tronqué, $count caractères au total)';
+  }
+
+  @override
+  String get mirrorsTitle => 'Miroirs';
+
+  @override
+  String get automaticMirrorOrder => 'Ordre automatique des miroirs';
+
+  @override
+  String get automaticMirrorOrderSubtitle =>
+      'Protection la plus simple d\'abord, puis le plus rapide. Recommandé.';
+
+  @override
+  String get manualMirrorOrderSubtitle =>
+      'Manuel : utilisez les flèches pour définir votre ordre.';
+
+  @override
+  String get mirrorListUpToDate => 'La liste des miroirs est à jour';
+
+  @override
+  String mirrorListUpdated(int count) {
+    return 'Liste des miroirs mise à jour : $count changement(s)';
+  }
+
+  @override
+  String get mirrorListUnavailable =>
+      'Impossible d\'atteindre open-slum.org - aucune liste de miroirs disponible';
+
+  @override
+  String mirrorRefreshFailed(String error) {
+    return 'Échec de l\'actualisation : $error';
+  }
+
+  @override
+  String get mirrorSourceNote =>
+      'Les adresses des miroirs et leur état proviennent d\'open-slum.org et sont actualisés automatiquement. Un miroir signalé DOWN n\'est jamais contacté.';
+
+  @override
+  String get moveUp => 'Monter';
+
+  @override
+  String get moveDown => 'Descendre';
+
+  @override
+  String get noMirrorsReported => 'Aucun miroir signalé';
+
+  @override
+  String get noMirrorsReportedSubtitle =>
+      'open-slum.org n\'a pas (encore) d\'entrée ou est injoignable.';
+
+  @override
+  String get couldNotLoadMirrors => 'Impossible de charger les miroirs';
+
+  @override
+  String get emptyStateRetryHint => 'Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get refreshMirrorsTooltip => 'Actualiser les miroirs';
 }

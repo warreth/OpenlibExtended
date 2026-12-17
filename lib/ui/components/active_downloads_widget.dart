@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:openlib/services/download_manager.dart';
 import 'package:openlib/state/state.dart';
 import 'package:openlib/ui/webview_page.dart';
+import 'package:openlib/ui/themes.dart';
 
 class ActiveDownloadsWidget extends ConsumerWidget {
   const ActiveDownloadsWidget({super.key});
@@ -26,26 +27,26 @@ class ActiveDownloadsWidget extends ConsumerWidget {
     return '${size.toStringAsFixed(decimals)}${suffixes[i]}';
   }
 
-  String _getStatusText(DownloadStatus status) {
+  String _getStatusText(DownloadStatus status, AppLocalizations l10n) {
     switch (status) {
       case DownloadStatus.queued:
-        return 'Queued';
+        return l10n.downloadQueued;
       case DownloadStatus.fetchingMirrors:
-        return 'Getting mirrors...';
+        return l10n.downloadFetchingMirrors;
       case DownloadStatus.downloadingMirrors:
-        return 'Finding mirror...';
+        return l10n.downloadFindingMirror;
       case DownloadStatus.downloading:
-        return 'Downloading';
+        return l10n.downloadDownloading;
       case DownloadStatus.paused:
-        return 'Paused';
+        return l10n.downloadPaused;
       case DownloadStatus.verifying:
-        return 'Verifying';
+        return l10n.downloadVerifying;
       case DownloadStatus.completed:
-        return 'Completed';
+        return l10n.downloadCompleted;
       case DownloadStatus.failed:
-        return 'Failed';
+        return l10n.downloadFailed;
       case DownloadStatus.cancelled:
-        return 'Cancelled';
+        return l10n.downloadCancelled;
     }
   }
 
@@ -59,40 +60,24 @@ class ActiveDownloadsWidget extends ConsumerWidget {
           return const SizedBox.shrink();
         }
 
+        final scheme = Theme.of(context).colorScheme;
+        final l10n = AppLocalizations.of(context);
         return Container(
-          margin: const EdgeInsets.only(left: 12, right: 12, bottom: 12),
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color:
-                  Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context)
-                    .colorScheme
-                    .shadow
-                    .withValues(alpha: 0.08),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: scheme.outlineVariant),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(14.0),
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                 decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .secondary
-                      .withValues(alpha: 0.1),
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
+                  border: Border(
+                    bottom: BorderSide(color: scheme.outlineVariant),
                   ),
                 ),
                 child: Row(
@@ -100,31 +85,30 @@ class ActiveDownloadsWidget extends ConsumerWidget {
                     Icon(
                       Icons.download_rounded,
                       size: 18,
-                      color: Theme.of(context).colorScheme.secondary,
+                      color: scheme.secondary,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Text(
-                      'Downloads',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.secondary,
-                      ),
+                      l10n.downloadsTitle,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                          ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.secondary,
+                        color: scheme.secondary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '${downloads.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          color: scheme.onSecondary,
                         ),
                       ),
                     ),
@@ -142,11 +126,7 @@ class ActiveDownloadsWidget extends ConsumerWidget {
                   itemCount: downloads.length,
                   separatorBuilder: (context, index) => Divider(
                     height: 1,
-                    thickness: 0.5,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outline
-                        .withValues(alpha: 0.2),
+                    color: scheme.outlineVariant,
                   ),
                   itemBuilder: (context, index) {
                     final task = downloads.values.elementAt(index);
@@ -154,7 +134,7 @@ class ActiveDownloadsWidget extends ConsumerWidget {
                       key: ValueKey(task.id),
                       task: task,
                       bytesToFileSize: _bytesToFileSize,
-                      getStatusText: _getStatusText,
+                      getStatusText: (status) => _getStatusText(status, l10n),
                     );
                     if (task.status != DownloadStatus.failed) return item;
                     return Dismissible(
@@ -280,6 +260,8 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
   Widget build(BuildContext context) {
     final downloadManager = ref.read(downloadManagerProvider);
     final task = widget.task;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
@@ -309,10 +291,9 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                   children: [
                     Text(
                       task.title,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).colorScheme.tertiary,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurface,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -322,9 +303,8 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                       children: [
                         Text(
                           widget.getStatusText(task.status),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
+                          style: textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w700,
                             color: _getStatusColor(task.status, context),
                           ),
                         ),
@@ -333,22 +313,14 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                             ' • ',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .tertiary
-                                  .withAlpha(120),
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                           Flexible(
                             child: Text(
                               _activeMirrorLabel!,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .tertiary
-                                    .withAlpha(170),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -360,21 +332,14 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                             ' • ',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .tertiary
-                                  .withAlpha(120),
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                           Flexible(
                             child: Text(
                               task.author!,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .tertiary
-                                    .withAlpha(170),
+                              style: textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -394,40 +359,31 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                   icon: Icon(
                     Icons.pause_rounded,
                     size: 20,
-                    color:
-                        Theme.of(context).colorScheme.tertiary.withAlpha(170),
+                    color: scheme.onSurfaceVariant,
                   ),
                   onPressed: () {
                     downloadManager.pauseDownload(task.id);
                   },
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip:
-                      AppLocalizations.of(context).pauseDownload,
+                  tooltip: AppLocalizations.of(context).pauseDownload,
                 ),
-                const SizedBox(width: 8),
               ],
               if (task.status == DownloadStatus.paused) ...[
                 IconButton(
                   icon: Icon(
                     Icons.play_arrow_rounded,
                     size: 20,
-                    color:
-                        Theme.of(context).colorScheme.tertiary.withAlpha(170),
+                    color: scheme.onSurfaceVariant,
                   ),
                   onPressed: () {
                     downloadManager.resumeDownload(task.id);
                   },
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip:
-                      AppLocalizations.of(context).resumeDownload,
+                  tooltip: AppLocalizations.of(context).resumeDownload,
                 ),
-                const SizedBox(width: 8),
               ],
               if (task.status == DownloadStatus.failed)
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: Icon(Icons.close_rounded,
+                      size: 20, color: scheme.onSurfaceVariant),
                   onPressed: () => downloadManager.removeDownload(task.id),
                   tooltip: AppLocalizations.of(context).close,
                 ),
@@ -437,16 +393,12 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                   icon: Icon(
                     Icons.close_rounded,
                     size: 20,
-                    color:
-                        Theme.of(context).colorScheme.tertiary.withAlpha(170),
+                    color: scheme.onSurfaceVariant,
                   ),
                   onPressed: () {
                     downloadManager.cancelDownload(task.id);
                   },
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  tooltip:
-                      AppLocalizations.of(context).cancelDownload,
+                  tooltip: AppLocalizations.of(context).cancelDownload,
                 ),
             ],
           ),
@@ -458,9 +410,8 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
               child: LinearProgressIndicator(
                 value: task.progress,
                 minHeight: 6,
-                backgroundColor:
-                    Theme.of(context).colorScheme.tertiary.withAlpha(30),
-                color: Theme.of(context).colorScheme.secondary,
+                backgroundColor: scheme.surfaceContainerHighest,
+                color: scheme.secondary,
               ),
             ),
             const SizedBox(height: 6),
@@ -472,7 +423,7 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Theme.of(context).colorScheme.secondary,
+                    color: scheme.secondary,
                   ),
                 ),
                 Text(
@@ -494,9 +445,8 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
               borderRadius: BorderRadius.circular(6),
               child: LinearProgressIndicator(
                 minHeight: 6,
-                backgroundColor:
-                    Theme.of(context).colorScheme.tertiary.withAlpha(30),
-                color: Theme.of(context).colorScheme.secondary,
+                backgroundColor: scheme.surfaceContainerHighest,
+                color: scheme.secondary,
               ),
             ),
           ] else if (task.status == DownloadStatus.failed) ...[
@@ -507,28 +457,28 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
+                  color: context.warningColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Colors.orange.withValues(alpha: 0.3),
+                    color: context.warningColor.withValues(alpha: 0.35),
                     width: 1,
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.warning_amber_rounded,
-                      size: 14,
-                      color: Colors.orange,
+                      size: 16,
+                      color: context.warningColor,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         task.errorMessage ?? 'Manual verification required',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.orange,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.warningColor,
                         ),
                       ),
                     ),
@@ -536,27 +486,23 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                     TextButton(
                       onPressed: _isVerifying ? null : _triggerVerification,
                       style: TextButton.styleFrom(
-                        backgroundColor: Colors.orange,
+                        backgroundColor: context.warningColor,
+                        foregroundColor: scheme.surface,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4),
-                        minimumSize: const Size(40, 24),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            horizontal: 12, vertical: 6),
+                        minimumSize: const Size(44, 36),
                       ),
                       child: _isVerifying
                           ? const SizedBox(
                               width: 12,
                               height: 12,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text(
-                              'Verify',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                          : Text(
+                              AppLocalizations.of(context).verify,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                     ),
@@ -569,28 +515,29 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
+                  color: scheme.errorContainer.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: Colors.red.withValues(alpha: 0.3),
+                    color: scheme.error.withValues(alpha: 0.35),
                     width: 1,
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 14,
-                      color: Colors.red,
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 16,
+                      color: scheme.error,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        task.errorMessage ?? 'Download failed',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.red,
+                        task.errorMessage ??
+                            AppLocalizations.of(context).downloadFailedDefault,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
                         ),
                       ),
                     ),
@@ -600,18 +547,17 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
                         downloadManager.retryDownload(task.id);
                       },
                       style: TextButton.styleFrom(
-                        backgroundColor: Colors.red,
+                        backgroundColor: scheme.secondary,
+                        foregroundColor: scheme.onSecondary,
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            horizontal: 12, vertical: 6),
+                        minimumSize: const Size(44, 36),
                       ),
-                      child: const Text(
-                        'Retry',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                      child: Text(
+                        AppLocalizations.of(context).retry,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ),
@@ -696,21 +642,20 @@ class _DownloadItemState extends ConsumerState<_DownloadItem> {
   Color _getStatusColor(DownloadStatus status, BuildContext context) {
     switch (status) {
       case DownloadStatus.queued:
-        return Colors.orange;
+      case DownloadStatus.paused:
+        return context.warningColor;
       case DownloadStatus.fetchingMirrors:
       case DownloadStatus.downloadingMirrors:
       case DownloadStatus.downloading:
         return Theme.of(context).colorScheme.secondary;
-      case DownloadStatus.paused:
-        return Colors.amber;
       case DownloadStatus.verifying:
-        return Colors.blue;
+        return context.infoColor;
       case DownloadStatus.completed:
-        return Colors.green;
+        return context.successColor;
       case DownloadStatus.failed:
-        return Colors.red;
+        return Theme.of(context).colorScheme.error;
       case DownloadStatus.cancelled:
-        return Colors.grey;
+        return Theme.of(context).colorScheme.onSurfaceVariant;
     }
   }
 }
