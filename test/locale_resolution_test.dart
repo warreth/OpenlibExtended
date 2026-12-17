@@ -28,6 +28,23 @@ void main() {
     );
   });
 
+  test('Simplified Chinese resolves to the zh locale', () {
+    expect(
+      resolveAppLocale(<Locale>[const Locale('zh', 'CN')], supported),
+      const Locale('zh'),
+    );
+    expect(
+      resolveAppLocale(
+        <Locale>[
+          const Locale.fromSubtags(
+              languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+        ],
+        supported,
+      ),
+      const Locale('zh'),
+    );
+  });
+
   test('the first supported preference wins', () {
     expect(
       resolveAppLocale(

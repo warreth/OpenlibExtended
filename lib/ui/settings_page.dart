@@ -882,6 +882,7 @@ class _LanguageSelectorWidget extends ConsumerWidget {
       'es': 'Español',
       'ru': 'Русский',
       'pt': 'Português (Brasil)',
+      'zh': '简体中文',
     };
 
     return DropdownButtonFormField<Locale?>(

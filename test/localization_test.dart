@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
 import 'package:openlib/l10n/app_localizations.dart';
+import 'package:openlib/state/state.dart' show localeOverrideProvider;
 import 'package:openlib/ui/settings_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,7 +22,7 @@ Map<String, dynamic> _readArb(String locale) {
 }
 
 void main() {
-  final locales = ['en', 'de', 'fr', 'es', 'ru', 'pt'];
+  final locales = ['en', 'de', 'fr', 'es', 'ru', 'pt', 'zh'];
 
   test('generated delegates expose exactly the shipped locales', () {
     expect(AppLocalizations.supportedLocales.map((l) => l.languageCode),
@@ -91,11 +92,24 @@ void main() {
         reason: 'most strings should be really translated, not copied');
   });
 
+  test('Simplified Chinese translations actually differ from English', () {
+    final en = _readArb('en');
+    final zh = _readArb('zh');
+    var translated = 0;
+    for (final key in en.keys.where((k) => !k.startsWith('@'))) {
+      if (key == '@@locale' || key == 'appTitle') continue;
+      if (en[key] != zh[key]) translated++;
+    }
+    expect(translated, greaterThan(200),
+        reason: 'Simplified Chinese must be translated, not copied');
+  });
+
   testWidgets('localized strings resolve per locale', (tester) async {
     late AppLocalizations de;
     late AppLocalizations fr;
     late AppLocalizations ru;
     late AppLocalizations pt;
+    late AppLocalizations zh;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -144,6 +158,18 @@ void main() {
       ),
     );
 
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('zh'),
+        builder: (context, _) {
+          zh = AppLocalizations.of(context);
+          return const SizedBox();
+        },
+      ),
+    );
+
     expect(de.settingsTitle, 'Einstellungen');
     expect(de.cancel, 'Abbrechen');
     expect(fr.settingsTitle, 'Paramètres');
@@ -152,6 +178,12 @@ void main() {
     expect(ru.cancel, 'Отмена');
     expect(pt.settingsTitle, 'Configurações');
     expect(pt.cancel, 'Cancelar');
+    expect(zh.settingsTitle, '设置');
+    expect(zh.cancel, '取消');
+    expect(zh.readerForFormat('PDF'), 'PDF 阅读器');
+    expect(zh.annaShutdownTitle, "Anna's Archive 已关闭 😢");
+    expect(zh.annaShutdownBody, contains('Library Genesis (LibGen)'));
+    expect(zh.aboutDescription, contains('Z-Library'));
   });
 
   testWidgets('the language dropdown writes the locale preference',
@@ -176,6 +208,20 @@ void main() {
     // The Language settings card must be present and labeled.
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('System default'), findsOneWidget);
+
+    // Open the language menu and pick Simplified Chinese. The option must
+    // be offered and selecting it must pin the app to the zh locale.
+    final dropdown = find.byType(DropdownButton<Locale?>);
+    await tester.ensureVisible(dropdown);
+    await tester.pump();
+    await tester.tap(dropdown);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('简体中文'), findsWidgets);
+    await tester.tap(find.text('简体中文').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(localeOverrideProvider), const Locale('zh'));
   });
 
   test('placeholder strings interpolate the real values', () {
