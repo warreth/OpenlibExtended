@@ -1,0 +1,34 @@
+name: flutter_tts
+description: A flutter plugin for Text to Speech.  This plugin is supported on iOS, macOS, Android, & Web.
+version: 4.2.5
+homepage: https://github.com/dlutton/flutter_tts
+
+# Local fork: read-aloud is mobile-only here, but upstream creates WinRT
+# speech objects at plugin registration, which crashes Windows LTSC
+# editions with no OneCore voices (#122). Dart API unchanged.
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.eyedeadevelopment.fluttertts
+        pluginClass: FlutterTtsPlugin
+      ios:
+        pluginClass: FlutterTtsPlugin
+      macos:
+        pluginClass: FlutterTtsPlugin
+      web:
+        pluginClass: FlutterTtsPlugin
+        fileName: flutter_tts_web.dart
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=1.22.0"
+dev_dependencies:
+  lints: ^3.0.0

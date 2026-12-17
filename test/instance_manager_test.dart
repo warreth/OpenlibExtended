@@ -92,6 +92,19 @@ void main() {
           force: true);
       expect(urls, ['https://welib.org']);
     });
+
+    test('Anna\'s Archive download servers never become a base URL',
+        () async {
+      // File servers and the software archive answer /md5/ with
+      // "Link expired or invalid" (#124).
+      final urls = await manager.enabledUrls(MirrorService.annasArchive,
+          force: true);
+
+      expect(urls, isNot(contains('https://yqrii5.org')));
+      expect(urls, isNot(contains('https://wbsg8v.xyz')));
+      expect(urls, isNot(contains('https://software.annas-archive.gl')));
+      expect(urls, contains('https://annas-archive.gl'));
+    });
   });
 
   group('down mirrors', () {

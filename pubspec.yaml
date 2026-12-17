@@ -104,6 +104,14 @@ dependency_overrides:
   # Uint8List); epub_view still pulls hosted epubx, the override wins.
   epubx:
     path: third_party/epubx
+  # No native TTS on Windows: upstream creates WinRT speech objects at
+  # startup, which crashes LTSC editions with no voices (#122).
+  flutter_tts:
+    path: third_party/flutter_tts
+  # No native Windows webview: upstream's static WinRT compositor
+  # fail-fasts in coremessaging.dll on exit after use (#122).
+  flutter_inappwebview_windows:
+    path: third_party/flutter_inappwebview_windows
 
 dev_dependencies:
   archive: ^4.0.9

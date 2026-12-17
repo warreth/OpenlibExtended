@@ -5,10 +5,14 @@
 // there is no AA page for them and opening one landed on Anna's "link
 // expired" error. Only a real md5 may go to Anna's Archive.
 
+// Dart imports:
+import 'dart:io';
+
 // Flutter imports:
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
+import 'package:openlib/services/slum_catalogue.dart';
 import 'package:openlib/ui/components/book_info_widget.dart'
     show openInSiteUrl;
 
@@ -68,6 +72,26 @@ void main() {
         openInSiteUrl(link: '', md5: 'PqXveNwx3n', annaArchiveBaseUrl: aaBase),
         isNull,
       );
+    });
+
+    test('the best Anna\'s mirror is a metadata server, not a file server', () {
+      // Download-only hosts answer every /md5/ with "Link expired or
+      // invalid"; auto order used to put one first (#124).
+      final sites = SlumCatalogue().parsePage(
+        File('test/fixtures/slum_annas.html').readAsStringSync(),
+        MirrorService.annasArchive,
+      );
+      final base = SlumCatalogue.sortAuto(sites).first.url;
+
+      final url = openInSiteUrl(
+        link: 'https://libgen.la/ads.php?md5=$md5',
+        md5: md5,
+        annaArchiveBaseUrl: base,
+      );
+
+      expect(Uri.parse(url!).host, isNot('yqrii5.org'));
+      expect(Uri.parse(url).host, isNot('wbsg8v.xyz'));
+      expect(url, endsWith('/md5/$md5'));
     });
   });
 }

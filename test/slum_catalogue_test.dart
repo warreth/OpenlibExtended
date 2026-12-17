@@ -6,15 +6,49 @@
 //   flutter test --run-skipped test/slum_catalogue_test.dart
 
 // Dart imports:
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 // Flutter imports:
 import 'package:flutter_test/flutter_test.dart';
 
+// Package imports:
+import 'package:dio/dio.dart';
+
 // Project imports:
+import 'package:openlib/services/preference_store.dart';
 import 'package:openlib/services/slum_catalogue.dart';
 
 String _fixture(String name) => File('test/fixtures/$name').readAsStringSync();
+
+/// Fails every request so fetchAll must rely on the restored cache.
+Dio _offlineDio() {
+  final dio = Dio();
+  dio.httpClientAdapter = _UnavailableAdapter();
+  return dio;
+}
+
+class _UnavailableAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return ResponseBody.fromString('', 503);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+Map<String, Object?> _siteJson(String host) => {
+      'url': 'https://$host',
+      'host': host,
+      'status': 'up',
+      'protection': 'none',
+    };
 
 void main() {
   final catalogue = SlumCatalogue();
@@ -27,10 +61,19 @@ void main() {
           _fixture('slum_annas.html'), MirrorService.annasArchive);
     });
 
-    test('lists every mirror SLUM publishes', () {
+    test('lists the book mirrors SLUM publishes', () {
       final hosts = sites.map((s) => s.host).toSet();
       expect(hosts, containsAll(['annas-archive.gl', 'annas-archive.pk']));
-      expect(sites.length, greaterThanOrEqualTo(4));
+      expect(sites.length, greaterThanOrEqualTo(3));
+    });
+
+    test('skips download-only servers and the software archive', () {
+      // annas.dl* answer every /md5/ with "Link expired or invalid"
+      // (#124), and the software subdomain is not the book archive.
+      final hosts = sites.map((s) => s.host).toSet();
+      expect(hosts, isNot(contains('yqrii5.org')));
+      expect(hosts, isNot(contains('wbsg8v.xyz')));
+      expect(hosts, isNot(contains('software.annas-archive.gl')));
     });
 
     test('reads DDoS-Guard as the gate, not "protected" as a status only',
@@ -160,6 +203,69 @@ void main() {
         site('fast', Protection.cloudflare, SlumStatus.protected, latency: 100),
       ]);
       expect(ordered.map((s) => s.host).toList(), ['fast', 'slow']);
+    });
+  });
+
+  group('persisted cache', () {
+    test("migrates v1 mirrors except Anna's Archive and writes v2", () async {
+      final store = MemoryPreferenceStore();
+      await store.write('slum_catalogue_cache', jsonEncode({
+        'annasArchive': [_siteJson('annas-archive.org')],
+        'libgen': [_siteJson('libgen.is')],
+        'zlibrary': [_siteJson('z-library.sk')],
+        'welib': [_siteJson('welib.org')],
+      }));
+      final catalogue =
+          SlumCatalogue(store: store, dio: _offlineDio());
+
+      await catalogue.restore();
+
+      final persisted = jsonDecode(
+          store.snapshot['slum_catalogue_cache_v2'] as String) as Map;
+      expect(persisted.containsKey('annasArchive'), isFalse,
+          reason: 'v1 file servers must not come back');
+      expect(persisted['libgen'], hasLength(1));
+      expect(persisted['zlibrary'], hasLength(1));
+      expect(persisted['welib'], hasLength(1));
+
+      final all = await catalogue.fetchAll(force: true);
+      expect(all[MirrorService.libgen]!.single.host, 'libgen.is');
+      expect(all[MirrorService.zlibrary]!.single.host, 'z-library.sk');
+      expect(all[MirrorService.welib]!.single.host, 'welib.org');
+      expect(all[MirrorService.annasArchive], isEmpty);
+    });
+
+    test('prefers an existing v2 cache over v1', () async {
+      final store = MemoryPreferenceStore();
+      await store.write('slum_catalogue_cache', jsonEncode({
+        'libgen': [_siteJson('legacy-libgen.example')],
+      }));
+      await store.write('slum_catalogue_cache_v2', jsonEncode({
+        'welib': [_siteJson('welib.org')],
+      }));
+      final catalogue =
+          SlumCatalogue(store: store, dio: _offlineDio());
+
+      await catalogue.restore();
+
+      final all = await catalogue.fetchAll(force: true);
+      expect(all[MirrorService.welib]!.single.host, 'welib.org');
+      expect(all[MirrorService.libgen], isEmpty);
+    });
+
+    test('ignores corrupt persisted data', () async {
+      final store = MemoryPreferenceStore();
+      await store.write('slum_catalogue_cache_v2', '{not json');
+      await store.write('slum_catalogue_cache', 'also not json');
+      final catalogue =
+          SlumCatalogue(store: store, dio: _offlineDio());
+
+      await catalogue.restore();
+
+      final all = await catalogue.fetchAll(force: true);
+      for (final service in MirrorService.values) {
+        expect(all[service], isEmpty);
+      }
     });
   });
 

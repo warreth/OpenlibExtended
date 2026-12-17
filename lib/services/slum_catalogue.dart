@@ -80,7 +80,13 @@ class SlumCatalogue {
   /// How long a fetched catalogue stays fresh.
   static const Duration ttl = Duration(minutes: 10);
 
-  static const String _cacheKey = 'slum_catalogue_cache';
+  // v2 drops the file servers older builds cached as book mirrors; an
+  // offline start must not keep sending /md5/ to "Link expired" (#124).
+  static const String _cacheKey = 'slum_catalogue_cache_v2';
+
+  // v1 could hold Anna's Archive file-server hosts; it is only read once
+  // to carry over the other services and never written again.
+  static const String _legacyCacheKey = 'slum_catalogue_cache';
 
   Map<MirrorService, List<SlumSite>> _cache = {};
   DateTime? _fetchedAt;
@@ -220,31 +226,56 @@ class SlumCatalogue {
 
   /// Loads the persisted catalogue into the cache. Called once at
   /// startup so the first search does not depend on SLUM being up.
+  ///
+  /// A v1 cache from before the v2 key still supplies libgen, Z-Library
+  /// and WeLib mirrors during a SLUM outage, then is migrated to v2.
+  /// Anna's Archive entries are dropped: v1 cached file servers that
+  /// now answer "Link expired" (#124).
   Future<void> restore() async {
     final store = _store;
     if (store == null) return;
     try {
       final raw = await store.read(_cacheKey);
-      if (raw is! String || raw.isEmpty) return;
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      if (raw is String && raw.isNotEmpty) {
+        final restored = _decodeCache(raw);
+        if (restored.isNotEmpty && _cache.isEmpty) {
+          _cache = restored;
+          // Deliberately leave _fetchedAt null: persisted data is a
+          // fallback, not a fresh reading, so the next fetch still runs.
+        }
+        return;
+      }
 
-      final restored = <MirrorService, List<SlumSite>>{};
-      for (final service in MirrorService.values) {
-        final list = decoded[service.name];
-        if (list is! List) continue;
-        restored[service] = [
-          for (final item in list)
-            if (item is Map<String, dynamic>) _siteFromJson(item, service),
-        ];
-      }
-      if (restored.isNotEmpty && _cache.isEmpty) {
-        _cache = restored;
-        // Deliberately leave _fetchedAt null: persisted data is a
-        // fallback, not a fresh reading, so the next fetch still runs.
-      }
+      final legacy = await store.read(_legacyCacheKey);
+      if (legacy is! String || legacy.isEmpty) return;
+      final restored = _decodeCache(
+        legacy,
+        skip: const {MirrorService.annasArchive},
+      );
+      if (restored.isEmpty || _cache.isNotEmpty) return;
+      _cache = restored;
+      await _persist(restored);
     } catch (_) {
       // A corrupt cache is simply ignored.
     }
+  }
+
+  Map<MirrorService, List<SlumSite>> _decodeCache(
+    String raw, {
+    Set<MirrorService> skip = const {},
+  }) {
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final restored = <MirrorService, List<SlumSite>>{};
+    for (final service in MirrorService.values) {
+      if (skip.contains(service)) continue;
+      final list = decoded[service.name];
+      if (list is! List) continue;
+      restored[service] = [
+        for (final item in list)
+          if (item is Map<String, dynamic>) _siteFromJson(item, service),
+      ];
+    }
+    return restored;
   }
 
   Map<String, dynamic> _siteToJson(SlumSite site) => {

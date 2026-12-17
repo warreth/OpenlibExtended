@@ -131,7 +131,9 @@ class TtsService {
     // sit in idle for the whole utterance.
     await _setState(TtsState.playing);
     final ok = await engine.speak(text);
-    if (ok is bool && !ok) {
+    // flutter_tts returns 1 on success and 0 when the engine rejected
+    // the utterance; some platforms answer with a bool instead.
+    if (ok == false || ok == 0) {
       _speechSupported = false;
       await _setState(TtsState.idle);
       return false;

@@ -275,6 +275,20 @@ void main() {
       expect(calls, isEmpty);
     });
 
+    test('engine rejection is reported as a failed speak', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(const MethodChannel('flutter_tts'),
+              (call) async {
+        if (call.method == 'speak') return 0;
+        return 1;
+      });
+      final service = makeService();
+      expect(await service.speak('Hello'), isFalse);
+      expect(service.isSpeechSupported, isFalse);
+      expect(service.state, TtsState.idle);
+      service.dispose();
+    });
+
     test('blank text is refused', () async {
       final service = makeService();
       // The constructor's completion-await setup is expected traffic;

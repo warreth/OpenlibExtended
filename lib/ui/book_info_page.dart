@@ -272,9 +272,10 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
 
                     if (target.hasUrl) {
                       final effectiveUrl = downloadUrl!;
-                      // On Linux, use WebView UI flow since headless webview is not supported
-                      // Unless it is a fast download (isDirectLink), which doesn't need scraping
-                      if (PlatformUtils.isLinux && !isFastDownload) {
+                      // Linux has no webview and Windows ships no native
+                      // inappwebview (#122); use the visible desktop flow.
+                      if ((PlatformUtils.isLinux || PlatformUtils.isWindows) &&
+                          !isFastDownload) {
                         // Navigate to webview page to get mirrors
                         if (!context.mounted) return;
                         final List<String>? mirrors = await Navigator.push(
@@ -317,6 +318,15 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                             );
                           }
                           ref.invalidate(myLibraryProvider);
+                        } else if (mirrors != null && context.mounted) {
+                          // The page closed without a link (e.g. Done
+                          // clicked before capture): say so like Manual
+                          // Download instead of silently doing nothing.
+                          showSnackBar(
+                            context: context,
+                            message: AppLocalizations.of(context)
+                                .downloadLinksFailed,
+                          );
                         }
                       } else {
                         // Other platforms (or fast download on Linux): use background fetch
