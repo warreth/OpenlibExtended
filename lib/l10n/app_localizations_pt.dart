@@ -270,6 +270,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get preview => 'Pré-visualização';
 
   @override
+  String get coverSizeTitle => 'Tamanho da capa';
+
+  @override
   String get storageLocation => 'Local de armazenamento';
 
   @override

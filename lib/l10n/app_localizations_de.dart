@@ -270,6 +270,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preview => 'Vorschau';
 
   @override
+  String get coverSizeTitle => 'Covergröße';
+
+  @override
   String get storageLocation => 'Speicherort';
 
   @override

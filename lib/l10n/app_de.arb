@@ -1,30 +1,61 @@
 {
   "readerForFormat": "{format}-Lese-App",
-  "@readerForFormat": {"description": "Reader selection setting: readerForFormat", "placeholders": {"format": {"type": "String"}}},
+  "@readerForFormat": {
+    "description": "Reader selection setting: readerForFormat",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
   "builtInReader": "Integrierte Lese-App",
-  "@builtInReader": {"description": "Reader selection setting: builtInReader"},
+  "@builtInReader": {
+    "description": "Reader selection setting: builtInReader"
+  },
   "askEveryTime": "Jedes Mal fragen",
-  "@askEveryTime": {"description": "Reader selection setting: askEveryTime"},
+  "@askEveryTime": {
+    "description": "Reader selection setting: askEveryTime"
+  },
   "systemDefaultReader": "Standard-App des Systems",
-  "@systemDefaultReader": {"description": "Reader selection setting: systemDefaultReader"},
+  "@systemDefaultReader": {
+    "description": "Reader selection setting: systemDefaultReader"
+  },
   "readerSaveFailed": "Die Lese-App konnte nicht gespeichert werden. Bitte erneut versuchen.",
-  "@readerSaveFailed": {"description": "Reader selection setting: readerSaveFailed"},
+  "@readerSaveFailed": {
+    "description": "Reader selection setting: readerSaveFailed"
+  },
   "readerLoadFailed": "Die Lese-App konnte nicht geladen werden. Zum Wiederholen tippen.",
-  "@readerLoadFailed": {"description": "Reader selection setting: readerLoadFailed"},
+  "@readerLoadFailed": {
+    "description": "Reader selection setting: readerLoadFailed"
+  },
   "readerListFailed": "Installierte Lese-Apps konnten nicht aufgelistet werden.",
-  "@readerListFailed": {"description": "Reader selection setting: readerListFailed"},
+  "@readerListFailed": {
+    "description": "Reader selection setting: readerListFailed"
+  },
   "readerListLoading": "Installierte Lese-Apps werden geladen…",
-  "@readerListLoading": {"description": "Reader selection setting: readerListLoading"},
+  "@readerListLoading": {
+    "description": "Reader selection setting: readerListLoading"
+  },
   "readerOpenHint": "Wird beim Tippen auf Öffnen verwendet.",
-  "@readerOpenHint": {"description": "Reader selection setting: readerOpenHint"},
+  "@readerOpenHint": {
+    "description": "Reader selection setting: readerOpenHint"
+  },
   "readerLoading": "Lese-App wird geladen…",
-  "@readerLoading": {"description": "Reader selection setting: readerLoading"},
+  "@readerLoading": {
+    "description": "Reader selection setting: readerLoading"
+  },
   "readerUnavailable": "Lese-App nicht verfügbar",
-  "@readerUnavailable": {"description": "Reader selection setting: readerUnavailable"},
+  "@readerUnavailable": {
+    "description": "Reader selection setting: readerUnavailable"
+  },
   "readerOpenFailed": "Die ausgewählte Lese-App konnte nicht geöffnet werden. Bitte in den Einstellungen eine andere wählen.",
-  "@readerOpenFailed": {"description": "Reader selection setting: readerOpenFailed"},
+  "@readerOpenFailed": {
+    "description": "Reader selection setting: readerOpenFailed"
+  },
   "noDescriptionAvailable": "Keine Beschreibung verfügbar",
-  "@noDescriptionAvailable": {"description": "Shown when the book source has no description"},
+  "@noDescriptionAvailable": {
+    "description": "Shown when the book source has no description"
+  },
   "searchSource": "Suchquelle",
   "automaticSource": "Automatisch (aktivierte Quellen)",
   "@@locale": "de",
@@ -93,6 +124,10 @@
   "fontSizeTitle": "Schriftgröße",
   "scaleValue": "Skalierung: {value}x",
   "preview": "Vorschau",
+  "coverSizeTitle": "Covergröße",
+  "@coverSizeTitle": {
+    "description": "Einstellungskarte für den Covergrößen-Regler"
+  },
   "storageLocation": "Speicherort",
   "openPdfExternally": "PDF extern öffnen",
   "useDefaultPdfViewer": "Standard-PDF-Viewer verwenden",

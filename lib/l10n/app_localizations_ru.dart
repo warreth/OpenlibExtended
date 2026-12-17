@@ -270,6 +270,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get preview => 'Предпросмотр';
 
   @override
+  String get coverSizeTitle => 'Размер обложки';
+
+  @override
   String get storageLocation => 'Место хранения';
 
   @override

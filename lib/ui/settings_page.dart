@@ -35,6 +35,7 @@ import 'package:openlib/state/state.dart'
     show
         themeModeProvider,
         fontSizeScaleProvider,
+        coverSizeScaleProvider,
         showManualDownloadButtonProvider,
         backgroundVerificationProvider,
         donationKeyProvider,
@@ -278,6 +279,7 @@ class SettingsPage extends ConsumerWidget {
     final showManualDownload = ref.watch(showManualDownloadButtonProvider);
     final backgroundVerification = ref.watch(backgroundVerificationProvider);
     final fontSizeScale = ref.watch(fontSizeScaleProvider);
+    final coverSizeScale = ref.watch(coverSizeScaleProvider);
     final l10n = AppLocalizations.of(context);
 
     MyLibraryDb dataBase = MyLibraryDb.instance;
@@ -369,6 +371,34 @@ class SettingsPage extends ConsumerWidget {
                         onChangeEnd: (val) {
                           dataBase.savePreference(
                               'fontSizeScale', val.toString());
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                _SettingsCard(
+                  title: l10n.coverSizeTitle,
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          l10n.scaleValue(coverSizeScale.toStringAsFixed(1)),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Slider(
+                        value: coverSizeScale,
+                        min: 0.8,
+                        max: 1.8,
+                        divisions: 10,
+                        label: coverSizeScale.toStringAsFixed(1),
+                        onChanged: (val) {
+                          ref.read(coverSizeScaleProvider.notifier).state = val;
+                        },
+                        onChangeEnd: (val) {
+                          dataBase.savePreference(
+                              'coverSizeScale', val.toString());
                         },
                       ),
                     ],

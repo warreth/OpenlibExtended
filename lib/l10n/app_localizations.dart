@@ -586,6 +586,12 @@ abstract class AppLocalizations {
   /// **'Preview'**
   String get preview;
 
+  /// Settings card title for the book cover size slider
+  ///
+  /// In en, this message translates to:
+  /// **'Cover Size'**
+  String get coverSizeTitle;
+
   /// Settings tile title
   ///
   /// In en, this message translates to:
