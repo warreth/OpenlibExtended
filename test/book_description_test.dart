@@ -9,6 +9,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:openlib/l10n/app_localizations.dart';
 import 'package:openlib/services/database.dart';
 import 'package:openlib/services/library_book_details.dart';
+import 'package:openlib/services/logger.dart';
 import 'package:openlib/state/state.dart';
 import 'package:openlib/ui/components/book_info_widget.dart';
 import 'package:openlib/ui/mybook_page.dart';
@@ -52,6 +53,22 @@ class _PendingDetails extends LibraryBookDetails {
   Future<MyBook?> refreshDescription(MyBook book) {
     refreshCount++;
     return pending.future;
+  }
+}
+
+class _RecoveringDetails extends LibraryBookDetails {
+  _RecoveringDetails() : super(fetchDescription: (_) async => null);
+  final pendingRetry = Completer<MyBook?>();
+  int loadCount = 0;
+
+  @override
+  Future<MyBook?> load(String id) {
+    loadCount++;
+    if (loadCount == 1) {
+      return Future.error(const FileSystemException(
+          '/private/openlib/library.db', 'no such table books'));
+    }
+    return pendingRetry.future;
   }
 }
 
@@ -150,5 +167,46 @@ void main() {
     expect(find.text('Recovered blurb.'), findsOneWidget);
     expect(service.loadCount, 1);
     expect(service.refreshCount, 1);
+  });
+
+  testWidgets('failed library read logs no local paths and retry shows loading',
+      (tester) async {
+    final details = _RecoveringDetails();
+    AppLogger().clearLogs();
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        libraryBookDetailsProvider.overrideWithValue(details),
+        annaArchiveBaseUrlProvider.overrideWith((ref) async => null),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const BookPage(id: 'recover'),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Try Again'), findsOneWidget);
+    final logs = AppLogger().getAllLogs();
+    expect(logs, isNot(contains('/private/openlib/library.db')));
+    expect(logs, isNot(contains('no such table')));
+    expect(logs, contains('Library book load failed (FileSystemException)'));
+
+    await tester.tap(find.text('Try Again'));
+    await tester.pump();
+    expect(details.loadCount, 2);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Try Again'), findsNothing);
+
+    await tester.pump();
+    expect(details.loadCount, 2, reason: 'retry must not overlap queries');
+
+    details.pendingRetry.complete(_book());
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('PiHKAL'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }

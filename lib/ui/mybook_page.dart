@@ -46,7 +46,15 @@ class _BookPageState extends ConsumerState<BookPage> {
 
   Future<MyBook?> _loadBook() async {
     final details = ref.read(libraryBookDetailsProvider);
-    final book = await details.load(widget.id);
+    final MyBook? book;
+    try {
+      book = await details.load(widget.id);
+    } catch (error) {
+      // Local library failures can carry storage paths and SQL details.
+      // Keep only the error type so exported diagnostics carry no private
+      // library information.
+      throw StateError('Library book load failed (${error.runtimeType})');
+    }
     if (book != null) {
       _fileName = book.getFileName();
       // The page renders without waiting on the status read; the menu
@@ -186,6 +194,9 @@ class _BookPageState extends ConsumerState<BookPage> {
           return FutureBuilder(
               future: bookInfo,
               builder: (BuildContext context, AsyncSnapshot<MyBook?> snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const AppLoadingState(compact: true);
+                }
                 if (snapshot.hasData) {
                   return BookInfoWidget(
                       data: _refreshedBook ?? snapshot.data,
