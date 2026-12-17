@@ -1,34 +1,69 @@
 {
   "readerForFormat": "{format} reader",
-  "@readerForFormat": {"description": "Reader selection setting: readerForFormat", "placeholders": {"format": {"type": "String"}}},
+  "@readerForFormat": {
+    "description": "Reader selection setting: readerForFormat",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
   "builtInReader": "Built-in reader",
-  "@builtInReader": {"description": "Reader selection setting: builtInReader"},
+  "@builtInReader": {
+    "description": "Reader selection setting: builtInReader"
+  },
   "askEveryTime": "Ask every time",
-  "@askEveryTime": {"description": "Reader selection setting: askEveryTime"},
+  "@askEveryTime": {
+    "description": "Reader selection setting: askEveryTime"
+  },
   "systemDefaultReader": "System default app",
-  "@systemDefaultReader": {"description": "Reader selection setting: systemDefaultReader"},
+  "@systemDefaultReader": {
+    "description": "Reader selection setting: systemDefaultReader"
+  },
   "readerSaveFailed": "Could not save the reader. Try again.",
-  "@readerSaveFailed": {"description": "Reader selection setting: readerSaveFailed"},
+  "@readerSaveFailed": {
+    "description": "Reader selection setting: readerSaveFailed"
+  },
   "readerLoadFailed": "Could not load the reader. Tap to retry.",
-  "@readerLoadFailed": {"description": "Reader selection setting: readerLoadFailed"},
+  "@readerLoadFailed": {
+    "description": "Reader selection setting: readerLoadFailed"
+  },
   "readerListFailed": "Could not list installed readers.",
-  "@readerListFailed": {"description": "Reader selection setting: readerListFailed"},
+  "@readerListFailed": {
+    "description": "Reader selection setting: readerListFailed"
+  },
   "readerListLoading": "Loading installed readers…",
-  "@readerListLoading": {"description": "Reader selection setting: readerListLoading"},
+  "@readerListLoading": {
+    "description": "Reader selection setting: readerListLoading"
+  },
   "readerOpenHint": "Used when you tap Open.",
-  "@readerOpenHint": {"description": "Reader selection setting: readerOpenHint"},
+  "@readerOpenHint": {
+    "description": "Reader selection setting: readerOpenHint"
+  },
   "readerLoading": "Loading reader…",
-  "@readerLoading": {"description": "Reader selection setting: readerLoading"},
+  "@readerLoading": {
+    "description": "Reader selection setting: readerLoading"
+  },
   "readerUnavailable": "Reader unavailable",
-  "@readerUnavailable": {"description": "Reader selection setting: readerUnavailable"},
+  "@readerUnavailable": {
+    "description": "Reader selection setting: readerUnavailable"
+  },
   "readerOpenFailed": "Could not open the selected reader. Choose another in Settings.",
-  "@readerOpenFailed": {"description": "Reader selection setting: readerOpenFailed"},
+  "@readerOpenFailed": {
+    "description": "Reader selection setting: readerOpenFailed"
+  },
   "noDescriptionAvailable": "No description available",
-  "@noDescriptionAvailable": {"description": "Shown when the book source has no description"},
+  "@noDescriptionAvailable": {
+    "description": "Shown when the book source has no description"
+  },
   "searchSource": "Search source",
-  "@searchSource": {"description": "Label for choosing a search catalog on the results page"},
+  "@searchSource": {
+    "description": "Label for choosing a search catalog on the results page"
+  },
   "automaticSource": "Automatic (enabled sources)",
-  "@automaticSource": {"description": "Search enabled catalogs in their automatic fallback order"},
+  "@automaticSource": {
+    "description": "Search enabled catalogs in their automatic fallback order"
+  },
   "@@locale": "en",
   "appTitle": "OpenlibExtended",
   "@appTitle": {
@@ -307,6 +342,10 @@
     }
   },
   "preview": "Preview",
+  "coverSizeTitle": "Cover Size",
+  "@coverSizeTitle": {
+    "description": "Settings card title for the book cover size slider"
+  },
   "@preview": {
     "description": "Font scale preview label"
   },

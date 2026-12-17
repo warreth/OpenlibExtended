@@ -95,6 +95,7 @@ void main() {
       'Mirrors & Providers',
       'Theme',
       'Font Size',
+      'Cover Size',
       'Storage Location',
       'PDF reader',
       'EPUB reader',

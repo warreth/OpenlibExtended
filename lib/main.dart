@@ -41,6 +41,7 @@ import 'package:openlib/state/state.dart'
         installedReadersProvider,
         themeModeProvider,
         fontSizeScaleProvider,
+        coverSizeScaleProvider,
         localeOverrideProvider,
         openPdfWithExternalAppProvider,
         openEpubWithExternalAppProvider,
@@ -87,6 +88,21 @@ void main(List<String> args) async {
   } catch (e) {
     fontSizeScale = 1.0;
   }
+
+  double coverSizeScale = 1.0;
+  try {
+    var pref = await dataBase
+        .getPreference('coverSizeScale')
+        .catchError((e) => 1.0);
+    if (pref is num) {
+      coverSizeScale = pref.toDouble();
+    } else if (pref is String) {
+      coverSizeScale = double.tryParse(pref) ?? 1.0;
+    }
+  } catch (e) {
+    coverSizeScale = 1.0;
+  }
+  coverSizeScale = coverSizeScale.clamp(0.8, 1.8).toDouble();
 
   bool openPdfwithExternalapp = await dataBase
               .getPreference('openPdfwithExternalApp')
@@ -200,6 +216,7 @@ void main(List<String> args) async {
         themeModeProvider
             .overrideWith((ref) => ThemeModeNotifier(startThemeMode)),
         fontSizeScaleProvider.overrideWith((ref) => fontSizeScale),
+        coverSizeScaleProvider.overrideWith((ref) => coverSizeScale),
         localeOverrideProvider.overrideWith((ref) => startLocale),
         openPdfWithExternalAppProvider
             .overrideWith((ref) => openPdfwithExternalapp),

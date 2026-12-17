@@ -160,6 +160,8 @@ final themeModeProvider =
   return ThemeModeNotifier(ThemeMode.light);
 });
 final fontSizeScaleProvider = StateProvider<double>((ref) => 1.0);
+// Cover size for the Trending and category cover grids (0.8-1.8).
+final coverSizeScaleProvider = StateProvider<double>((ref) => 1.0);
 
 /// App language override: null follows the system locale; a value
 /// pins the app to that locale. Persisted as the 'locale' preference.

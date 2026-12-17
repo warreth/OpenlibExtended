@@ -270,6 +270,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get preview => 'Vista previa';
 
   @override
+  String get coverSizeTitle => 'Tamaño de la portada';
+
+  @override
   String get storageLocation => 'Ubicación de almacenamiento';
 
   @override

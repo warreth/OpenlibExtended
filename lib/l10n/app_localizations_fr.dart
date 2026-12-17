@@ -269,6 +269,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get preview => 'Aperçu';
 
   @override
+  String get coverSizeTitle => 'Taille des couvertures';
+
+  @override
   String get storageLocation => 'Emplacement de stockage';
 
   @override
