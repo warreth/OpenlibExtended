@@ -450,12 +450,16 @@ class _AdvancedSearchPanelState extends ConsumerState<_AdvancedSearchPanel> {
     _publisherController =
         TextEditingController(text: ref.read(searchPublisherProvider));
     ref.listenManual(searchAuthorProvider, (previous, next) {
-      if (_authorController.text != next) {
+      // Local edits already sit in the controller (possibly with trailing
+      // spaces or casing the trimmed provider value drops). Only rewrite
+      // the field when the provider was changed elsewhere, like Clear
+      // filters.
+      if (_authorController.text.trim() != next) {
         _authorController.text = next;
       }
     });
     ref.listenManual(searchPublisherProvider, (previous, next) {
-      if (_publisherController.text != next) {
+      if (_publisherController.text.trim() != next) {
         _publisherController.text = next;
       }
     });
