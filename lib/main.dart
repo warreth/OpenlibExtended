@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/ui/components/app_navigation_bar.dart';
 import 'package:openlib/ui/home_page.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -159,10 +160,14 @@ void main(List<String> args) async {
           .catchError((e) => 'All') as String? ??
       'All';
 
-  String savedDonationKey = await dataBase
-          .getPreference('donationKey')
-          .catchError((e) => '') as String? ??
-      '';
+  // Anna's Archive is disabled; its donation key is neither loaded nor
+  // used. The preference and service code stay in place.
+  String savedDonationKey = annasArchiveEnabled
+      ? await dataBase
+              .getPreference('donationKey')
+              .catchError((e) => '') as String? ??
+          ''
+      : '';
 
   // Load saved language override; empty or unknown values follow the
   // system locale.

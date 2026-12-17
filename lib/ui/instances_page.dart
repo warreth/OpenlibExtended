@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/instance_manager.dart';
 import 'package:openlib/state/state.dart';
 import 'package:openlib/ui/components/page_title_widget.dart';
@@ -45,7 +46,7 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
     MirrorService.libgen,
     MirrorService.zlibrary,
     MirrorService.welib,
-    MirrorService.annasArchive,
+    if (annasArchiveEnabled) MirrorService.annasArchive,
   ];
 
   static const _serviceTitles = {

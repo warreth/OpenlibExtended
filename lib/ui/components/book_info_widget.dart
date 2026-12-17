@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/state/state.dart' show annaArchiveBaseUrlProvider;
 
 /// The URL the "open in site" button opens for a book.
@@ -26,7 +27,10 @@ String? openInSiteUrl({
   String? annaArchiveBaseUrl,
 }) {
   final hasMd5 = RegExp(r'^[0-9a-f]{32}$', caseSensitive: false).hasMatch(md5);
-  if (hasMd5 && annaArchiveBaseUrl != null && annaArchiveBaseUrl.isNotEmpty) {
+  if (annasArchiveEnabled &&
+      hasMd5 &&
+      annaArchiveBaseUrl != null &&
+      annaArchiveBaseUrl.isNotEmpty) {
     return '$annaArchiveBaseUrl/md5/$md5';
   }
   return link.isEmpty ? null : link;
@@ -118,7 +122,7 @@ class BookInfoWidget extends ConsumerWidget {
                     },
                   ),
                 ),
-                // Title row with AA button inline
+                // Title row with the open-in-site button inline.
                 Padding(
                   padding: const EdgeInsets.only(top: 15, bottom: 0),
                   child: Row(

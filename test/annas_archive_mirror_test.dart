@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Package imports:
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/annas_archieve.dart';
 import 'package:openlib/services/challenge_html_cache.dart';
 import 'package:openlib/services/instance_manager.dart';
@@ -94,7 +95,48 @@ void main() {
   final searchFixture =
       File('test/fixtures/search_results_sample.html').readAsStringSync();
 
-  group("Anna's Archive mirror walk (SLUM -> order -> fetch)", () {
+  group(
+      "Anna's Archive is disabled (no requests leave the app)",
+      () {
+    test('searchBooks reports failure without contacting a mirror', () async {
+      final hits = <String>[];
+      final mirror = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      mirror.listen((request) async {
+        hits.add(request.uri.toString());
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.html
+          ..write(searchFixture);
+        await request.response.close();
+      });
+      addTearDown(() => mirror.close());
+
+      // A stale preference still naming an Anna mirror must not be used.
+      final store = MemoryPreferenceStore();
+      final manager = InstanceManager.forTest(
+        catalogue: SlumCatalogue(
+          store: store,
+          baseUrl: 'http://127.0.0.1:${mirror.port}',
+        ),
+        store: store,
+      );
+
+      await expectLater(
+        AnnasArchieve(instanceManager: manager)
+            .searchBooks(searchQuery: gatewayQuery),
+        throwsA(anything),
+      );
+      expect(hits, isEmpty,
+          reason: 'disabled Anna code must not make any HTTP request');
+    });
+  });
+
+  group(
+      "Anna's Archive mirror walk (SLUM -> order -> fetch)",
+      skip: annasArchiveEnabled
+          ? null
+          : "Anna's Archive is disabled (annasArchiveEnabled = false)",
+      () {
     test('tries the unprotected mirror before the DDoS-Guard one', () async {
       // The SLUM page lists the GATED mirror first on purpose: the app
       // must still try the unprotected one first.
@@ -293,7 +335,12 @@ void main() {
   // interstitials (Cloudflare from welib.org, DDoS-Guard from
   // annas-archive.gl) must route into the solver, whose captured page
   // is the real AA search markup - or the failure must be honest.
-  group("Anna's Archive webview solver flow (real pages)", () {
+  group(
+      "Anna's Archive webview solver flow (real pages)",
+      skip: annasArchiveEnabled
+          ? null
+          : "Anna's Archive is disabled (annasArchiveEnabled = false)",
+      () {
     final cfInterstitial =
         File('test/fixtures/cloudflare_interstitial.html').readAsStringSync();
     final ddgInterstitial =

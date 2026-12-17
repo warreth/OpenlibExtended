@@ -98,7 +98,7 @@
   "loading": "Wird geladen...",
   "unknown": "Unbekannt",
   "about": "Über",
-  "aboutDescription": "Eine Open-Source-App zum Herunterladen und Lesen von Büchern aus Schattenbibliotheken (Anna's Archive).",
+  "aboutDescription": "Eine Open-Source-App zum Herunterladen und Lesen von Büchern aus Schattenbibliotheken (Library Genesis, Z-Library und WeLib).",
   "aboutForkNote": "Dies ist eine Fork-Version, gepflegt von warreth für den persönlichen Gebrauch und Community-Updates.",
   "aboutOriginalNote": "Original-App von dstark5 (https://github.com/dstark5/Openlib).",
   "version": "Version",
@@ -290,5 +290,7 @@
   "whatsNewContinue": "Weiter",
   "whatsNewFeatureSpeed": "Downloads starten schneller: keine Mirror-Prüfung mehr, schnelle Hosts zuerst, langsame IPFS-Gateways zuletzt.",
   "whatsNewFeatureSourceLabels": "Jedes Suchergebnis und jeder Download zeigt jetzt, aus welchem Katalog er stammt.",
-  "whatsNewFeatureCovers": "Fehlende LibGen-Cover werden von der Detailseite des Buchs geladen."
+  "whatsNewFeatureCovers": "Fehlende LibGen-Cover werden von der Detailseite des Buchs geladen.",
+  "annaShutdownTitle": "Anna's Archive wurde eingestellt 😢",
+  "annaShutdownBody": "Die Suche und Downloads bei Anna's Archive funktionieren nicht mehr. Library Genesis (LibGen), Z-Library und WeLib funktionieren weiterhin."
 }

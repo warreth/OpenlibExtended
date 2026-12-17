@@ -95,16 +95,17 @@ void main() {
     expect(find.byKey(const Key('pagination-error')), findsNothing);
   });
 
-  testWidgets('source selector replaces Z-Library results with Anna results', (tester) async {
+  testWidgets('source selector replaces Z-Library results with LibGen results',
+      (tester) async {
     final requests = <SearchPageKey>[];
     await tester.pumpWidget(ProviderScope(
       overrides: [searchProvider.overrideWith((ref, key) async {
         requests.add(key);
         if (key.page > 1) return [];
-        final anna = key.source == SearchProviderId.annasArchive;
-        return [BookData(title: anna ? 'Anna PIHKAL' : 'Z-Library PIHKAL',
+        final libgen = key.source == SearchProviderId.libgen;
+        return [BookData(title: libgen ? 'LibGen PIHKAL' : 'Z-Library PIHKAL',
           link: 'https://example.com/md5/1', md5: '1',
-          source: anna ? "Anna's Archive" : 'Z-Library')];
+          source: libgen ? 'Library Genesis' : 'Z-Library')];
       })],
       child: MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -115,12 +116,14 @@ void main() {
     expect(find.text('Z-Library PIHKAL'), findsOneWidget);
     await tester.tap(find.byKey(const Key('search-source-selector')));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text("Anna's Archive").last);
+    expect(find.text("Anna's Archive"), findsNothing,
+        reason: "disabled Anna's Archive must not be offered as a source");
+    await tester.tap(find.text('Library Genesis').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Anna PIHKAL'), findsOneWidget);
+    expect(find.text('LibGen PIHKAL'), findsOneWidget);
     expect(find.text('Z-Library PIHKAL'), findsNothing);
-    expect(requests.last.source, SearchProviderId.annasArchive);
+    expect(requests.last.source, SearchProviderId.libgen);
     expect(requests.last.page, 1);
   });
 

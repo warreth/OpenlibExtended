@@ -1,6 +1,7 @@
 // Which provider serves a book-detail page.
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/instance_manager.dart';
 
 /// The provider that can serve a book-detail URL.
@@ -30,7 +31,8 @@ const _routes = [
 /// the URL's shape decides: libgen's `ads.php?md5=`, Z-Library's
 /// `/book/...` (no other service serves that path), and everything else -
 /// Anna's Archive and WeLib both use `/md5/...` - falls back to Anna's
-/// Archive, the catch-all.
+/// Archive, the catch-all. While Anna's Archive is disabled the fallback
+/// is WeLib, the remaining `/md5/` service.
 Future<BookDetailRoute> routeBookDetail(String url,
     {InstanceManager? manager}) async {
   if (url.contains('ads.php?md5=')) return BookDetailRoute.libgen;
@@ -50,5 +52,6 @@ Future<BookDetailRoute> routeBookDetail(String url,
 
   final path = Uri.tryParse(url)?.path ?? url;
   if (RegExp(r'^/book/').hasMatch(path)) return BookDetailRoute.zlibrary;
+  if (!annasArchiveEnabled) return BookDetailRoute.welib;
   return BookDetailRoute.annasArchive;
 }

@@ -8,6 +8,7 @@ import 'package:meta/meta.dart';
 
 // Project imports:
 import 'package:openlib/core/annas_archive.dart';
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/instance_manager.dart';
 import 'package:openlib/services/logger.dart';
 import 'package:openlib/services/network_error.dart';
@@ -150,6 +151,9 @@ class AnnasArchieve {
   Future<T> _requestWithRetry<T>(
     Future<T> Function(String baseUrl) requestFn,
   ) async {
+    if (!annasArchiveEnabled) {
+      throw StateError("Anna's Archive has shut down");
+    }
     // Anna's Archive requests must only retry across Anna's mirrors -
     // libgen/zlib mirrors 404 on AA paths and waste every retry slot.
     // The list comes from open-slum.org; down mirrors are already

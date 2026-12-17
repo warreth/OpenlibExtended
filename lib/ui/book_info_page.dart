@@ -6,6 +6,7 @@ import 'package:openlib/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/annas_archieve.dart';
 import 'package:openlib/services/download_target.dart';
 import 'package:openlib/services/search_manager.dart';
@@ -239,22 +240,26 @@ class _ActionButtonWidgetState extends ConsumerState<ActionButtonWidget> {
                       }
                     }
 
-                    // Try to fetch fast download link if key is present and not already fast
-                    final donationKey =
-                        isDirectLink ? '' : ref.read(donationKeyProvider);
+                    // Try to fetch fast download link if key is present and not
+                    // already fast. Anna's Archive is shut down, so its service
+                    // stays compiled but is never called.
                     var donationFastLink = false;
-                    if (donationKey.isNotEmpty && !isFastDownload) {
-                      try {
-                        final annasArchive = AnnasArchieve();
-                        final fastLink = await annasArchive.getFastDownloadUrl(
-                            widget.data.md5, donationKey);
-                        if (fastLink != null) {
-                          downloadUrl = fastLink;
-                          isFastDownload = true;
-                          donationFastLink = true;
+                    if (annasArchiveEnabled) {
+                      final donationKey =
+                          isDirectLink ? '' : ref.read(donationKeyProvider);
+                      if (donationKey.isNotEmpty && !isFastDownload) {
+                        try {
+                          final annasArchive = AnnasArchieve();
+                          final fastLink = await annasArchive.getFastDownloadUrl(
+                              widget.data.md5, donationKey);
+                          if (fastLink != null) {
+                            downloadUrl = fastLink;
+                            isFastDownload = true;
+                            donationFastLink = true;
+                          }
+                        } catch (e) {
+                          // Fallback to normal mirror
                         }
-                      } catch (e) {
-                        // Fallback to normal mirror
                       }
                     }
 

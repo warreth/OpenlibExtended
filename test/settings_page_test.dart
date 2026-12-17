@@ -100,7 +100,6 @@ void main() {
       'PDF reader',
       'EPUB reader',
       'Manual Download Button',
-      "Anna's Archive Donation Key",
       'Include Beta Updates',
       'Check for Updates',
       'About OpenlibExtended',
@@ -110,6 +109,11 @@ void main() {
       expect(find.text(label), findsOneWidget,
           reason: 'tile "$label" must render');
     }
+
+    // Anna's Archive is disabled: neither its donation-key tile nor its
+    // provider toggle may appear. Code and strings stay in the tree.
+    expect(find.text("Anna's Archive Donation Key"), findsNothing);
+    expect(find.text("Anna's Archive"), findsNothing);
   });
 
   testWidgets('renders on compact phone widths without overflowing',

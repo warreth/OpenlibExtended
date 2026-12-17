@@ -187,8 +187,9 @@ class _ResultPageState extends ConsumerState<_SourceResultPage> {
               items: [
                 DropdownMenuItem(value: null,
                   child: Text(AppLocalizations.of(context).automaticSource)),
-                const DropdownMenuItem(value: SearchProviderId.annasArchive,
-                  child: Text("Anna's Archive")),
+                if (isSearchProviderSupported(SearchProviderId.annasArchive))
+                  const DropdownMenuItem(value: SearchProviderId.annasArchive,
+                    child: Text("Anna's Archive")),
                 const DropdownMenuItem(value: SearchProviderId.libgen,
                   child: Text('Library Genesis')),
                 const DropdownMenuItem(value: SearchProviderId.zlibrary,

@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/logger.dart';
 import 'package:openlib/services/preference_store.dart';
 
@@ -115,6 +116,7 @@ class SlumCatalogue {
   /// Returns an empty list when SLUM is unreachable and nothing is cached.
   Future<List<SlumSite>> sites(MirrorService service,
       {bool force = false}) async {
+    if (!isMirrorServiceEnabled(service)) return const [];
     final all = await fetchAll(force: force);
     return all[service] ?? const [];
   }
@@ -139,14 +141,20 @@ class SlumCatalogue {
     }
     _lastAttemptAt = DateTime.now();
 
+    final active = MirrorService.values
+        .where(isMirrorServiceEnabled)
+        .toList(growable: false);
     final results = await Future.wait([
-      for (final service in MirrorService.values) _fetchOne(service),
+      for (final service in active) _fetchOne(service),
     ]);
 
     final merged = <MirrorService, List<SlumSite>>{};
-    for (var i = 0; i < MirrorService.values.length; i++) {
-      final service = MirrorService.values[i];
-      final sites = results[i];
+    for (final service in MirrorService.values) {
+      if (!isMirrorServiceEnabled(service)) {
+        merged[service] = const [];
+        continue;
+      }
+      final sites = results[active.indexOf(service)];
       // Keep the previous list for a service SLUM failed on; an empty
       // fetch must not wipe mirrors we already know.
       if (sites.isNotEmpty || !_cache.containsKey(service)) {
@@ -168,6 +176,7 @@ class SlumCatalogue {
   /// the page parses to nothing - the caller decides whether to keep
   /// the previous list.
   Future<List<SlumSite>> _fetchOne(MirrorService service) async {
+    if (!isMirrorServiceEnabled(service)) return const [];
     final page = pages[service];
     if (page == null) return const [];
     try {
@@ -216,7 +225,10 @@ class SlumCatalogue {
     try {
       final json = {
         for (final entry in all.entries)
-          entry.key.name: [for (final site in entry.value) _siteToJson(site)],
+          if (isMirrorServiceEnabled(entry.key))
+            entry.key.name: [
+              for (final site in entry.value) _siteToJson(site)
+            ],
       };
       await store.write(_cacheKey, jsonEncode(json));
     } catch (_) {
@@ -267,7 +279,7 @@ class SlumCatalogue {
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final restored = <MirrorService, List<SlumSite>>{};
     for (final service in MirrorService.values) {
-      if (skip.contains(service)) continue;
+      if (skip.contains(service) || !isMirrorServiceEnabled(service)) continue;
       final list = decoded[service.name];
       if (list is! List) continue;
       restored[service] = [

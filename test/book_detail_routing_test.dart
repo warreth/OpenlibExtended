@@ -104,11 +104,13 @@ void main() {
       );
     });
 
-    test("an Anna's Archive mirror routes to Anna's Archive", () async {
+    test("an Anna's Archive URL falls back to WeLib while disabled", () async {
+      // Anna's Archive shut down and is no longer catalogued, so a stale
+      // /md5/ link is handed to WeLib - the remaining /md5/ service.
       expect(
         await routeBookDetail('https://annas-archive.gl/md5/$md5',
             manager: managerFor(catalogue)),
-        BookDetailRoute.annasArchive,
+        BookDetailRoute.welib,
       );
     });
 
@@ -142,14 +144,14 @@ void main() {
       expect(
         await routeBookDetail('https://unknown-aa.example/md5/$md5',
             manager: offline),
-        BookDetailRoute.annasArchive,
+        BookDetailRoute.welib,
       );
     });
 
-    test("the Anna's Archive button provider resolves the listed mirror",
+    test("the Anna's Archive button provider is null while disabled",
         () async {
-      // The "open in site" button used to resolve this inside build(),
-      // which started catalogue I/O that widget tests could not settle.
+      // With the service shut down the button must never point at an
+      // Anna's mirror, even one a stale catalogue still lists.
       final container = ProviderContainer(
         overrides: [
           instanceManagerProvider.overrideWithValue(managerFor(catalogue)),
@@ -159,8 +161,8 @@ void main() {
 
       expect(
         await container.read(annaArchiveBaseUrlProvider.future),
-        'https://annas-archive.gl',
-        reason: 'the button must use the mirror the catalogue lists',
+        isNull,
+        reason: 'Anna\'s Archive is disabled',
       );
     });
 

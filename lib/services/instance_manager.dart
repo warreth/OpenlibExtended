@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/logger.dart';
 import 'package:openlib/services/preference_store.dart';
 import 'package:openlib/services/slum_catalogue.dart';
@@ -182,6 +183,9 @@ class InstanceManager {
   /// Manual mode: the user's pinned order first, then the auto tail.
   Future<List<InstanceView>> instances(MirrorService service,
       {bool force = false}) async {
+    // Disabled mirror families (Anna's Archive) are never listed, which
+    // also keeps enabledUrls empty for them.
+    if (!isMirrorServiceEnabled(service)) return const [];
     final sites = await _catalogue.sites(service, force: force);
     final ordered = SlumCatalogue.sortAuto(sites);
 
@@ -240,6 +244,7 @@ class InstanceManager {
 
     final changes = <String>[];
     for (final service in MirrorService.values) {
+      if (!isMirrorServiceEnabled(service)) continue;
       final oldHosts = (before[service] ?? const []).map((s) => s.host).toSet();
       final newHosts = (after[service] ?? const []).map((s) => s.host).toSet();
       for (final host in newHosts.difference(oldHosts)) {

@@ -100,17 +100,25 @@ void main() {
   });
 
   group('SearchManager.enableAllProviders', () {
-    test('turns every provider back on from a stale toggle list', () async {
+    test('turns every supported provider on from a stale Anna-only list',
+        () async {
       final manager = SearchManager();
-      // Old install left only Anna's enabled.
+      // Old install left only Anna's Archive enabled. It is disabled now,
+      // so the stored list sanitizes to every supported source.
       await MyLibraryDb.instance
           .savePreference('searchProviders', 'annasArchive');
-      expect((await manager.enabledProviders()).length, 1);
+      const supported = {
+        SearchProviderId.libgen,
+        SearchProviderId.zlibrary,
+        SearchProviderId.welib,
+      };
+      expect(await manager.enabledProviders(), supported);
 
       await manager.enableAllProviders();
 
       final enabled = await manager.enabledProviders();
-      expect(enabled, containsAll(SearchProviderId.values));
+      expect(enabled, supported);
+      expect(enabled, isNot(contains(SearchProviderId.annasArchive)));
     });
   });
 }

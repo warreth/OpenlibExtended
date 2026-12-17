@@ -98,7 +98,7 @@
   "loading": "Cargando...",
   "unknown": "Desconocido",
   "about": "Acerca de",
-  "aboutDescription": "Una aplicación de código abierto para descargar y leer libros de bibliotecas en la sombra (Anna's Archive).",
+  "aboutDescription": "Una aplicación de código abierto para descargar y leer libros de bibliotecas en la sombra (Library Genesis, Z-Library y WeLib).",
   "aboutForkNote": "Versión bifurcada mantenida por warreth para uso personal y actualizaciones de la comunidad.",
   "aboutOriginalNote": "Aplicación original de dstark5 (https://github.com/dstark5/Openlib).",
   "version": "Versión",
@@ -290,5 +290,7 @@
   "whatsNewContinue": "Continuar",
   "whatsNewFeatureSpeed": "Las descargas empiezan más rápido: sin sondear mirrors, servidores rápidos primero y las puertas IPFS lentas al final.",
   "whatsNewFeatureSourceLabels": "Cada resultado de búsqueda y cada descarga muestra ahora de qué catálogo proviene.",
-  "whatsNewFeatureCovers": "Las portadas de LibGen que faltan se obtienen de la página de detalle del libro."
+  "whatsNewFeatureCovers": "Las portadas de LibGen que faltan se obtienen de la página de detalle del libro.",
+  "annaShutdownTitle": "Anna's Archive ha cerrado 😢",
+  "annaShutdownBody": "Buscar y descargar desde Anna's Archive ya no funciona. Library Genesis (LibGen), Z-Library y WeLib siguen funcionando."
 }
