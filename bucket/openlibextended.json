@@ -1,13 +1,13 @@
 {
-    "version": "1.9.0-beta3",
+    "version": "1.9.0",
     "description": "Open-source cross-platform client for Anna's Archive - download, organize, and read your favorite books.",
     "homepage": "https://github.com/warreth/OpenlibExtended",
     "license": "AGPL-3.0-only",
     "notes": "The app stores books in the Documents/Openlib folder. Scoop users may want to set a different storage folder from Settings on first launch.",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/warreth/OpenlibExtended/releases/download/v1.9.0-beta3/openlib-windows-x64-1.9.0-beta3.exe",
-            "hash": "f25bbc6f86fafa208da608b863e7824578626db42689e96d7d02697530382833"
+            "url": "https://github.com/warreth/OpenlibExtended/releases/download/v1.9.0/openlib-windows-x64-1.9.0.exe",
+            "hash": "9c059af25a1e5e5a1ab50a226b98690f252147450939f3ea366331adf5969343"
         }
     },
     "innosetup": true,
