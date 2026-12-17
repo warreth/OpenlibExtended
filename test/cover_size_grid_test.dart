@@ -2,10 +2,19 @@
 // category listing pages (issue #128).
 
 // Flutter imports:
+import 'package:flutter/material.dart';
+
+// Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Project imports:
+import 'package:openlib/services/goodreads.dart';
+import 'package:openlib/services/open_library.dart';
+import 'package:openlib/state/state.dart';
+import 'package:openlib/ui/categories_page.dart';
 import 'package:openlib/ui/components/book_grid.dart';
+import 'package:openlib/ui/trending_page.dart';
 
 void main() {
   group('BookGridMetrics', () {
@@ -22,7 +31,7 @@ void main() {
       expect(desktop.crossAxisCount, greaterThan(tablet.crossAxisCount));
       expect(phone.coverWidth, 105);
       expect(phone.coverHeight, 145);
-      expect(phone.mainAxisExtent, 205);
+      expect(phone.mainAxisExtent, 217);
     });
 
     test('the cover size scale grows covers and lowers the column count', () {
@@ -54,7 +63,7 @@ void main() {
           expect(metrics.coverHeight / metrics.coverWidth,
               closeTo(145 / 105, 1e-9));
           expect(metrics.mainAxisExtent,
-              closeTo(metrics.coverHeight + 60, 1e-9));
+              closeTo(metrics.coverHeight + 72, 1e-9));
         }
       }
     });
@@ -71,6 +80,70 @@ void main() {
 
       expect(low.coverWidth, closeTo(min.coverWidth, 1e-9));
       expect(high.coverWidth, closeTo(max.coverWidth, 1e-9));
+    });
+  });
+
+  group('page layouts', () {
+    testWidgets('a 360dp phone keeps three columns in both grids',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          coverSizeScaleProvider.overrideWith((ref) => 1.0),
+          getTrendingBooks.overrideWith((ref) async => [
+                for (var i = 0; i < 6; i++)
+                  TrendingBookData(
+                      title: 'Book Title ${i + 1}',
+                      thumbnail: 'https://x.invalid/c.jpg'),
+              ]),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: TrendingPage()),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final trendingGrid = tester.widget<SliverGrid>(find.byType(SliverGrid));
+      final trendingDelegate = trendingGrid.gridDelegate
+          as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(trendingDelegate.crossAxisCount, 3);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a 360dp phone keeps three columns in category listings',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          coverSizeScaleProvider.overrideWith((ref) => 1.0),
+          getSubCategoryTypeList.overrideWith((ref, url) async => [
+                for (var i = 0; i < 6; i++)
+                  CategoryBookData(
+                      title: 'Book Title ${i + 1}',
+                      thumbnail: 'https://x.invalid/c.jpg'),
+              ]),
+        ],
+        child: const MaterialApp(
+          home: CategoryListingPage(url: 'scifi', title: 'Sci-Fi'),
+        ),
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final categoryGrid = tester.widget<SliverGrid>(find.byType(SliverGrid));
+      final categoryDelegate = categoryGrid.gridDelegate
+          as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(categoryDelegate.crossAxisCount, 3);
+      expect(tester.takeException(), isNull);
     });
   });
 }

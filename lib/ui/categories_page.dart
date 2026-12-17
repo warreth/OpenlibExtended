@@ -398,7 +398,7 @@ class CategoryListingPage extends ConsumerWidget {
                 child: LayoutBuilder(
                   builder: (BuildContext context, BoxConstraints constraints) {
                     final metrics = BookGridMetrics.forWidth(
-                      availableWidth: constraints.maxWidth - 20,
+                      availableWidth: constraints.maxWidth - 10,
                       coverSizeScale: coverSizeScale,
                     );
                     return CustomScrollView(
@@ -480,18 +480,21 @@ class CategoryListingPage extends ConsumerWidget {
                                               );
                                             },
                                           ),
-                                          Padding(
-                                            padding:
-                                                const EdgeInsets.only(top: 4),
-                                            child: SizedBox(
-                                              width: metrics.coverWidth,
-                                              child: Text(
-                                                data[index].title!,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .displayMedium,
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
+                                          Flexible(
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(
+                                                  top: 4),
+                                              child: SizedBox(
+                                                width: metrics.coverWidth,
+                                                child: Text(
+                                                  data[index].title!,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .displayMedium,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
                                               ),
                                             ),
                                           ),

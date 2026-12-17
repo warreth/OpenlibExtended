@@ -23,7 +23,8 @@ class BookGridMetrics {
   static const double baseCoverHeight = 145;
   static const double crossAxisSpacing = 10;
   static const double mainAxisSpacing = 10;
-  static const double textAreaHeight = 60;
+  // Two title lines at the largest font scale (2.0x) plus the top gap.
+  static const double textAreaHeight = 72;
   static const double minScale = 0.8;
   static const double maxScale = 1.8;
 
