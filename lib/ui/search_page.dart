@@ -449,6 +449,16 @@ class _AdvancedSearchPanelState extends ConsumerState<_AdvancedSearchPanel> {
         TextEditingController(text: ref.read(searchAuthorProvider));
     _publisherController =
         TextEditingController(text: ref.read(searchPublisherProvider));
+    ref.listenManual(searchAuthorProvider, (previous, next) {
+      if (_authorController.text != next) {
+        _authorController.text = next;
+      }
+    });
+    ref.listenManual(searchPublisherProvider, (previous, next) {
+      if (_publisherController.text != next) {
+        _publisherController.text = next;
+      }
+    });
   }
 
   @override
