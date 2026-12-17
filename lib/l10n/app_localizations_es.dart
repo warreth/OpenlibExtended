@@ -1056,4 +1056,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get emptyStateRetryHint =>
       'Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get refreshMirrorsTooltip => 'Actualizar espejos';
 }

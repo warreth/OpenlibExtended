@@ -341,6 +341,7 @@ class _ResultPageState extends ConsumerState<_SourceResultPage> {
               icon: Icons.search_off_rounded,
               title: l10n.noResultsFound,
               message: l10n.searchResultsEmptyHint,
+              scrollable: true,
             );
           }
         },

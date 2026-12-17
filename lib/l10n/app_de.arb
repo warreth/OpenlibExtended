@@ -365,5 +365,6 @@
   "noMirrorsReported": "Keine Spiegel gemeldet",
   "noMirrorsReportedSubtitle": "open-slum.org hat (noch) keinen Eintrag oder ist nicht erreichbar.",
   "couldNotLoadMirrors": "Spiegel konnten nicht geladen werden",
-  "emptyStateRetryHint": "Prüfe deine Verbindung und versuche es erneut."
+  "emptyStateRetryHint": "Prüfe deine Verbindung und versuche es erneut.",
+  "refreshMirrorsTooltip": "Spiegel aktualisieren"
 }

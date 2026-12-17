@@ -59,7 +59,6 @@ dependencies:
   open_file: ^3.3.2
 
   flutter_svg: ^2.3.0
-  google_fonts: ^8.2.1
 
   cached_network_image: 3.3.0
 
@@ -165,8 +164,20 @@ flutter:
   assets:
     - assets/
     - assets/icons/
-    - google_fonts/
     - pubspec.yaml
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: google_fonts/Nunito-Regular.ttf
+          weight: 400
+        - asset: google_fonts/Nunito-Medium.ttf
+          weight: 500
+        - asset: google_fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: google_fonts/Nunito-Bold.ttf
+          weight: 700
+        - asset: google_fonts/Nunito-Black.ttf
+          weight: 900
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

@@ -370,6 +370,7 @@ class CategoryListingPage extends ConsumerWidget {
                   icon: Icons.menu_book_rounded,
                   title: l10n.noResultsFound,
                   message: l10n.emptyStateRetryHint,
+                  scrollable: true,
                 );
               }
               return Padding(

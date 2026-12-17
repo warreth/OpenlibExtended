@@ -365,5 +365,6 @@
   "noMirrorsReported": "Aucun miroir signalé",
   "noMirrorsReportedSubtitle": "open-slum.org n'a pas (encore) d'entrée ou est injoignable.",
   "couldNotLoadMirrors": "Impossible de charger les miroirs",
-  "emptyStateRetryHint": "Vérifiez votre connexion et réessayez."
+  "emptyStateRetryHint": "Vérifiez votre connexion et réessayez.",
+  "refreshMirrorsTooltip": "Actualiser les miroirs"
 }

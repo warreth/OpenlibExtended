@@ -32,7 +32,7 @@ class BookPage extends ConsumerStatefulWidget {
 }
 
 class _BookPageState extends ConsumerState<BookPage> {
-  late final Future<MyBook?> bookInfo;
+  late Future<MyBook?> bookInfo;
   MyBook? _refreshedBook;
   String? _fileName;
   ReadingStatus _status = ReadingStatus.unread;
@@ -201,7 +201,9 @@ class _BookPageState extends ConsumerState<BookPage> {
                   return CustomErrorWidget(
                     error: snapshot.error!,
                     stackTrace: StackTrace.empty,
-                    onRefresh: () => setState(() {}),
+                    onRefresh: () => setState(() {
+                      bookInfo = _loadBook();
+                    }),
                   );
                 } else {
                   return const AppLoadingState(compact: true);

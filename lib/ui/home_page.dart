@@ -127,6 +127,7 @@ class _SegmentButton extends StatelessWidget {
         button: true,
         selected: selected,
         label: tooltip,
+        onTap: onTap,
         excludeSemantics: true,
         child: Material(
           color: Colors.transparent,

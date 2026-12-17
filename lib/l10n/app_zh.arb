@@ -312,5 +312,6 @@
   "noMirrorsReported": "未报告镜像",
   "noMirrorsReportedSubtitle": "open-slum.org 暂无记录或无法访问。",
   "couldNotLoadMirrors": "无法加载镜像",
-  "emptyStateRetryHint": "请检查网络连接后重试。"
+  "emptyStateRetryHint": "请检查网络连接后重试。",
+  "refreshMirrorsTooltip": "刷新镜像"
 }

@@ -1003,4 +1003,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emptyStateRetryHint => '请检查网络连接后重试。';
+
+  @override
+  String get refreshMirrorsTooltip => '刷新镜像';
 }

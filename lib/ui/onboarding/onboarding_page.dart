@@ -191,10 +191,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
         border: Border(top: BorderSide(color: scheme.outlineVariant)),
       ),
       padding: const EdgeInsets.fromLTRB(24, 14, 24, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stepInfo = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -224,13 +223,27 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                 }),
               ),
             ],
-          ),
-          ElevatedButton(
+          );
+          final nextButton = ElevatedButton(
             onPressed: _nextPage,
             child: Text(
                 _currentPage == pageCount - 1 ? l10n.getStarted : l10n.next),
-          ),
-        ],
+          );
+          if (constraints.maxWidth < 280) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                stepInfo,
+                const SizedBox(height: 12),
+                nextButton,
+              ],
+            );
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [stepInfo, nextButton],
+          );
+        },
       ),
     );
   }
@@ -519,21 +532,35 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _ThemeCard(
-              title: l10n.lightThemeShort,
-              icon: Icons.light_mode_rounded,
-              selected: mode == ThemeMode.light,
-              onTap: () {
-                ref.read(themeModeProvider.notifier).setTheme(ThemeMode.light);
-              }),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 124),
+              child: _ThemeCard(
+                  title: l10n.lightThemeShort,
+                  icon: Icons.light_mode_rounded,
+                  selected: mode == ThemeMode.light,
+                  onTap: () {
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setTheme(ThemeMode.light);
+                  }),
+            ),
+          ),
           const SizedBox(width: 16),
-          _ThemeCard(
-              title: l10n.darkThemeShort,
-              icon: Icons.dark_mode_rounded,
-              selected: mode == ThemeMode.dark,
-              onTap: () {
-                ref.read(themeModeProvider.notifier).setTheme(ThemeMode.dark);
-              }),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 124),
+              child: _ThemeCard(
+                  title: l10n.darkThemeShort,
+                  icon: Icons.dark_mode_rounded,
+                  selected: mode == ThemeMode.dark,
+                  onTap: () {
+                    ref
+                        .read(themeModeProvider.notifier)
+                        .setTheme(ThemeMode.dark);
+                  }),
+            ),
+          ),
         ],
       ),
     );
@@ -575,7 +602,7 @@ class _ThemeCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            width: 124,
+            width: double.infinity,
             height: 116,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

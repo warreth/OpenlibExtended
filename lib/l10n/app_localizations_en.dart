@@ -1038,4 +1038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyStateRetryHint => 'Check your connection and try again.';
+
+  @override
+  String get refreshMirrorsTooltip => 'Refresh mirrors';
 }

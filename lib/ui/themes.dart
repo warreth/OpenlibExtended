@@ -1,9 +1,6 @@
 // Flutter imports:
 import 'package:flutter/material.dart';
 
-// Package imports:
-import 'package:google_fonts/google_fonts.dart';
-
 /// Shared editorial palette for OpenlibExtended.
 ///
 /// The app reads like a quietly printed catalogue: warm paper surfaces, ink
@@ -476,7 +473,3 @@ final ThemeData darkTheme = _buildTheme(
     inversePrimary: Color(0xFF8F0E0E),
   ),
 );
-
-// Keep the Nunito family name from Google Fonts in one place for callers
-// that build text styles outside the theme.
-final String appFontFamily = GoogleFonts.nunito().fontFamily ?? 'Nunito';

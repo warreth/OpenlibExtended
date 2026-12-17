@@ -1377,5 +1377,9 @@
   "emptyStateRetryHint": "Check your connection and try again.",
   "@emptyStateRetryHint": {
     "description": "Supporting line under an empty catalog state"
+  },
+  "refreshMirrorsTooltip": "Refresh mirrors",
+  "@refreshMirrorsTooltip": {
+    "description": "Tooltip for refreshing the mirror list"
   }
 }

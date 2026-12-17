@@ -359,5 +359,6 @@
   "noMirrorsReported": "Nenhum espelho informado",
   "noMirrorsReportedSubtitle": "open-slum.org ainda não tem uma entrada ou não pôde ser acessado.",
   "couldNotLoadMirrors": "Não foi possível carregar os espelhos",
-  "emptyStateRetryHint": "Verifique sua conexão e tente novamente."
+  "emptyStateRetryHint": "Verifique sua conexão e tente novamente.",
+  "refreshMirrorsTooltip": "Atualizar espelhos"
 }

@@ -1052,4 +1052,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emptyStateRetryHint => 'Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get refreshMirrorsTooltip => 'Обновить зеркала';
 }

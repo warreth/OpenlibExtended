@@ -718,7 +718,12 @@ class _UpdateSettingsWidgetState extends State<_UpdateSettingsWidget> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(updateL10n.failedCheckUpdates(e.toString())),
+          content: Text(
+            updateL10n.failedCheckUpdates(e.toString()),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onErrorContainer,
+            ),
+          ),
           backgroundColor: Theme.of(context).colorScheme.errorContainer,
         ),
       );

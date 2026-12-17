@@ -359,5 +359,6 @@
   "noMirrorsReported": "Зеркала не указаны",
   "noMirrorsReportedSubtitle": "У open-slum.org пока нет записи или сайт недоступен.",
   "couldNotLoadMirrors": "Не удалось загрузить зеркала",
-  "emptyStateRetryHint": "Проверьте подключение и попробуйте снова."
+  "emptyStateRetryHint": "Проверьте подключение и попробуйте снова.",
+  "refreshMirrorsTooltip": "Обновить зеркала"
 }

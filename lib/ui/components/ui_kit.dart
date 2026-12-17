@@ -93,18 +93,20 @@ class AppEmptyState extends StatelessWidget {
     required this.title,
     this.message,
     this.action,
+    this.scrollable = false,
   });
 
   final IconData icon;
   final String title;
   final String? message;
   final Widget? action;
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Center(
+    final content = Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
         child: Padding(
@@ -152,6 +154,18 @@ class AppEmptyState extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (!scrollable) return content;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedHeight) return content;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: content,
+          ),
+        );
+      },
     );
   }
 }
@@ -296,7 +310,6 @@ class BookGridItem extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
-      label: title,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),

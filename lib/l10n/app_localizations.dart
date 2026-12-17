@@ -1985,6 +1985,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check your connection and try again.'**
   String get emptyStateRetryHint;
+
+  /// Tooltip for refreshing the mirror list
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh mirrors'**
+  String get refreshMirrorsTooltip;
 }
 
 class _AppLocalizationsDelegate

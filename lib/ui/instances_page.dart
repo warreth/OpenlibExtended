@@ -218,7 +218,7 @@ class _InstancesPageState extends ConsumerState<InstancesPage> {
               subtitle: Text(l10n.noMirrorsReportedSubtitle),
               trailing: IconButton(
                 icon: const Icon(Icons.refresh_rounded),
-                tooltip: l10n.refreshLibraryTooltip,
+                tooltip: l10n.refreshMirrorsTooltip,
                 onPressed: _refresh,
               ),
             ),
