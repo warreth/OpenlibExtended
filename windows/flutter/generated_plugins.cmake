@@ -6,7 +6,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   desktop_webview_window
   permission_handler_windows
   share_plus
-  sqlite3_flutter_libs
   url_launcher_windows
 )
 
