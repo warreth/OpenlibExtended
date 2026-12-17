@@ -185,7 +185,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Une application open source pour télécharger et lire des livres de bibliothèques parallèles (Anna\'s Archive).';
+      'Une application open source pour télécharger et lire des livres de bibliothèques parallèles (Library Genesis, Z-Library et WeLib).';
 
   @override
   String get aboutForkNote =>
@@ -803,4 +803,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get whatsNewFeatureCovers =>
       'Les couvertures LibGen manquantes sont récupérées depuis la page détaillée du livre.';
+
+  @override
+  String get annaShutdownTitle => 'Anna\'s Archive a fermé ses portes 😢';
+
+  @override
+  String get annaShutdownBody =>
+      'La recherche et les téléchargements sur Anna\'s Archive ne fonctionnent plus. Library Genesis (LibGen), Z-Library et WeLib fonctionnent toujours.';
 }

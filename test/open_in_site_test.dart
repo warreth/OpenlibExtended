@@ -3,7 +3,8 @@
 // The regression this pins: the button always built an Anna's Archive
 // /md5/<id> URL. Z-Library results carry a short book id, not an md5, so
 // there is no AA page for them and opening one landed on Anna's "link
-// expired" error. Only a real md5 may go to Anna's Archive.
+// expired" error. Anna's Archive is now disabled, so every result opens
+// its own source link; the AA branch stays in the code behind the flag.
 
 // Dart imports:
 import 'dart:io';
@@ -34,14 +35,14 @@ void main() {
       );
     });
 
-    test('a real md5 still opens Anna\'s Archive', () {
+    test("while Anna's Archive is disabled a real md5 opens its own link", () {
       expect(
         openInSiteUrl(
           link: 'https://libgen.la/ads.php?md5=$md5',
           md5: md5,
           annaArchiveBaseUrl: aaBase,
         ),
-        '$aaBase/md5/$md5',
+        'https://libgen.la/ads.php?md5=$md5',
       );
     });
 
@@ -63,7 +64,7 @@ void main() {
           md5: md5.toUpperCase(),
           annaArchiveBaseUrl: aaBase,
         ),
-        '$aaBase/md5/${md5.toUpperCase()}',
+        'x',
       );
     });
 
@@ -74,24 +75,25 @@ void main() {
       );
     });
 
-    test('the best Anna\'s mirror is a metadata server, not a file server', () {
+    test('the best Anna\'s mirror is a metadata server; disabled button ignores it',
+        () {
       // Download-only hosts answer every /md5/ with "Link expired or
-      // invalid"; auto order used to put one first (#124).
+      // invalid"; auto order used to put one first (#124). The sort stays
+      // covered even though the disabled app never opens an AA link.
       final sites = SlumCatalogue().parsePage(
         File('test/fixtures/slum_annas.html').readAsStringSync(),
         MirrorService.annasArchive,
       );
       final base = SlumCatalogue.sortAuto(sites).first.url;
+      expect(Uri.parse(base).host, isNot('yqrii5.org'));
+      expect(Uri.parse(base).host, isNot('wbsg8v.xyz'));
 
       final url = openInSiteUrl(
         link: 'https://libgen.la/ads.php?md5=$md5',
         md5: md5,
         annaArchiveBaseUrl: base,
       );
-
-      expect(Uri.parse(url!).host, isNot('yqrii5.org'));
-      expect(Uri.parse(url).host, isNot('wbsg8v.xyz'));
-      expect(url, endsWith('/md5/$md5'));
+      expect(url, 'https://libgen.la/ads.php?md5=$md5');
     });
   });
 }

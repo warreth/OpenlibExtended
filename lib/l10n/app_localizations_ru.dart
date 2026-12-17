@@ -186,7 +186,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Приложение с открытым исходным кодом для скачивания и чтения книг из теневых библиотек (Anna\'s Archive).';
+      'Приложение с открытым исходным кодом для скачивания и чтения книг из теневых библиотек (Library Genesis, Z-Library и WeLib).';
 
   @override
   String get aboutForkNote =>
@@ -797,4 +797,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get whatsNewFeatureCovers =>
       'Недостающие обложки LibGen загружаются со страницы книги.';
+
+  @override
+  String get annaShutdownTitle => 'Anna\'s Archive закрыт 😢';
+
+  @override
+  String get annaShutdownBody =>
+      'Поиск и скачивание с Anna\'s Archive больше не работают. Library Genesis (LibGen), Z-Library и WeLib по-прежнему работают.';
 }

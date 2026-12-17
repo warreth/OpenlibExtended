@@ -22,7 +22,7 @@ import 'package:openlib/services/preference_store.dart';
 import 'package:openlib/services/slum_catalogue.dart';
 
 /// Serves the captured open-slum.org pages under their real paths.
-Future<HttpServer> _slumServer() async {
+Future<HttpServer> _slumServer([List<String>? requested]) async {
   // The live paths map onto the fixtures captured from them.
   const files = {
     '/annas.html': 'slum_annas.html',
@@ -33,6 +33,7 @@ Future<HttpServer> _slumServer() async {
 
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   server.listen((request) async {
+    requested?.add(request.uri.path);
     final name = files[request.uri.path];
     final file = name == null ? null : File('test/fixtures/$name');
     if (file != null && await file.exists()) {
@@ -52,9 +53,11 @@ void main() {
   late HttpServer server;
   late InstanceManager manager;
   late MemoryPreferenceStore store;
+  late List<String> requested;
 
   setUp(() async {
-    server = await _slumServer();
+    requested = [];
+    server = await _slumServer(requested);
     final base = 'http://127.0.0.1:${server.port}';
     // A fresh in-memory preference store per test: the mirror rules are
     // exercised without the app's sqlite singleton.
@@ -93,17 +96,38 @@ void main() {
       expect(urls, ['https://welib.org']);
     });
 
-    test('Anna\'s Archive download servers never become a base URL',
+    test("Anna's Archive is disabled: no mirrors and no SLUM page fetched",
+        () async {
+      // Anna's Archive shut down. The service and catalogue code stay in
+      // the tree, but the app must not offer its mirrors or contact its
+      // SLUM page. Other services still load normally.
+      final urls = await manager.enabledUrls(MirrorService.annasArchive,
+          force: true);
+      final views = await manager.instances(MirrorService.annasArchive,
+          force: true);
+      expect(urls, isEmpty);
+      expect(views, isEmpty);
+      expect(requested, isNot(contains('/annas.html')));
+
+      final welib =
+          await manager.enabledUrls(MirrorService.welib, force: true);
+      expect(welib, ['https://welib.org']);
+      expect(requested, contains('/other.html'));
+      expect(requested, isNot(contains('/annas.html')));
+    });
+
+    test("Anna's Archive download servers never become a base URL",
         () async {
       // File servers and the software archive answer /md5/ with
-      // "Link expired or invalid" (#124).
+      // "Link expired or invalid" (#124). With the service disabled the
+      // list is empty outright; the guard stays covered if re-enabled.
       final urls = await manager.enabledUrls(MirrorService.annasArchive,
           force: true);
 
       expect(urls, isNot(contains('https://yqrii5.org')));
       expect(urls, isNot(contains('https://wbsg8v.xyz')));
       expect(urls, isNot(contains('https://software.annas-archive.gl')));
-      expect(urls, contains('https://annas-archive.gl'));
+      expect(urls, isNot(contains('https://annas-archive.gl')));
     });
   });
 

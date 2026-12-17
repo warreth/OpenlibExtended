@@ -186,7 +186,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Una aplicación de código abierto para descargar y leer libros de bibliotecas en la sombra (Anna\'s Archive).';
+      'Una aplicación de código abierto para descargar y leer libros de bibliotecas en la sombra (Library Genesis, Z-Library y WeLib).';
 
   @override
   String get aboutForkNote =>
@@ -800,4 +800,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get whatsNewFeatureCovers =>
       'Las portadas de LibGen que faltan se obtienen de la página de detalle del libro.';
+
+  @override
+  String get annaShutdownTitle => 'Anna\'s Archive ha cerrado 😢';
+
+  @override
+  String get annaShutdownBody =>
+      'Buscar y descargar desde Anna\'s Archive ya no funciona. Library Genesis (LibGen), Z-Library y WeLib siguen funcionando.';
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:openlib/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/main.dart' show MainScreen;
 import 'package:openlib/services/database.dart';
 import 'package:openlib/services/files.dart';
@@ -50,6 +51,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Future<void> _loadDonationKey() async {
+    if (!annasArchiveEnabled) return;
     final db = MyLibraryDb.instance;
     final key = await db.getPreference('donationKey');
     if (key != null && key.isNotEmpty) {
@@ -106,7 +108,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     await db.savePreference('enableAutoUpdate', _enableAutoUpdate ? 1 : 0);
     await db.savePreference(
         'includePrereleaseUpdates', _enableBetaUpdates ? 1 : 0);
-    await db.savePreference('donationKey', _donationKeyController.text);
+    if (annasArchiveEnabled) {
+      await db.savePreference('donationKey', _donationKeyController.text);
+    }
 
     if (mounted) {
       Navigator.of(context).pushReplacement(
@@ -365,6 +369,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   }
 
   Widget _buildDonationPage() {
+    if (!annasArchiveEnabled) return _buildAnnaShutdownPage();
     return Padding(
       padding: const EdgeInsets.all(32.0),
       child: Column(
@@ -390,6 +395,30 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             onChanged: (value) {
               ref.read(donationKeyProvider.notifier).state = value;
             },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnnaShutdownPage() {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(32.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.heart_broken, size: 60, color: Colors.red),
+          const SizedBox(height: 20),
+          Text(
+            l10n.annaShutdownTitle,
+            style: Theme.of(context).textTheme.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            l10n.annaShutdownBody,
+            textAlign: TextAlign.center,
           ),
         ],
       ),

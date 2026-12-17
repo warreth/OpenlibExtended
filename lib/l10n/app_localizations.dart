@@ -433,7 +433,7 @@ abstract class AppLocalizations {
   /// Short app description on the About page
   ///
   /// In en, this message translates to:
-  /// **'An Open source app to download and read books from shadow library (Anna\'s Archive).'**
+  /// **'An open source app to download and read books from shadow libraries (Library Genesis, Z-Library and WeLib).'**
   String get aboutDescription;
 
   /// Fork attribution line
@@ -1533,6 +1533,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Missing LibGen covers are fetched from the book\'s detail page.'**
   String get whatsNewFeatureCovers;
+
+  /// Onboarding notice heading that Anna's Archive shut down
+  ///
+  /// In en, this message translates to:
+  /// **'Anna\'s Archive has shut down 😢'**
+  String get annaShutdownTitle;
+
+  /// Onboarding notice body naming the libraries that still work
+  ///
+  /// In en, this message translates to:
+  /// **'Searching and downloading from Anna\'s Archive no longer works. Library Genesis (LibGen), Z-Library and WeLib still work.'**
+  String get annaShutdownBody;
 }
 
 class _AppLocalizationsDelegate

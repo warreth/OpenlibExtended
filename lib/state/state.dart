@@ -1,4 +1,5 @@
 import 'package:openlib/core/book_language.dart';
+import 'package:openlib/core/sources.dart';
 // Dart imports:
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -254,6 +255,7 @@ final serviceInstancesProvider =
 /// behind. A bundled value keeps the button free of I/O and lets tests
 /// stub the mirror.
 final annaArchiveBaseUrlProvider = FutureProvider<String?>((ref) async {
+  if (!annasArchiveEnabled) return null;
   final urls = await ref
       .watch(instanceManagerProvider)
       .enabledUrls(MirrorService.annasArchive);
@@ -429,6 +431,9 @@ final bookInfoProvider =
       }
       return data;
     case BookDetailRoute.annasArchive:
+      if (!annasArchiveEnabled) {
+        throw Exception("Anna's Archive has shut down");
+      }
       final AnnasArchieve annasArchieve = AnnasArchieve();
       final donationKey = ref.watch(donationKeyProvider);
       return annasArchieve.bookInfo(url: url, donationKey: donationKey);

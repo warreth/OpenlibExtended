@@ -21,6 +21,7 @@ import 'package:openlib/services/update_checker.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 // Project imports:
+import 'package:openlib/core/sources.dart';
 import 'package:openlib/services/database.dart';
 import 'package:openlib/services/logger.dart';
 import 'package:openlib/services/search_manager.dart';
@@ -476,12 +477,13 @@ class SettingsPage extends ConsumerWidget {
                         'backgroundVerification', val ? 1 : 0);
                   },
                 ),
-                _SettingsTile(
-                  title: l10n.donationKeyTitle,
-                  subtitle: l10n.enterKeyForFasterDownloads,
-                  icon: Icons.key,
-                  onTap: () => _showDonationKeyDialog(context, ref, dataBase),
-                ),
+                if (annasArchiveEnabled)
+                  _SettingsTile(
+                    title: l10n.donationKeyTitle,
+                    subtitle: l10n.enterKeyForFasterDownloads,
+                    icon: Icons.key,
+                    onTap: () => _showDonationKeyDialog(context, ref, dataBase),
+                  ),
                 const SizedBox(height: 20),
                 _SettingsSectionHeader(l10n.backupSection),
                 _BackupSettingsWidget(database: dataBase),
@@ -708,11 +710,12 @@ class _SearchProvidersWidget extends ConsumerWidget {
         return Column(
           children: [
             for (final provider in [
-              (
-                SearchProviderId.annasArchive,
-                "Anna's Archive",
-                l10n.providerSourceOriginal
-              ),
+              if (isSearchProviderSupported(SearchProviderId.annasArchive))
+                (
+                  SearchProviderId.annasArchive,
+                  "Anna's Archive",
+                  l10n.providerSourceOriginal
+                ),
               (
                 SearchProviderId.libgen,
                 'Library Genesis',

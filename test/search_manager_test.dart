@@ -76,16 +76,20 @@ void main() {
     }
   });
 
-  // Wipe the preferences between runs so toggle tests start clean.
+  // Wipe the preferences between runs so toggle tests start clean. Seed a
+  // supported source: Anna's Archive is disabled, so a stored AA-only list
+  // would fall back to every supported provider.
   setUp(() async {
     final db = MyLibraryDb.instance;
     try {
-      await db.savePreference('searchProviders', 'annasArchive');
+      await db.savePreference('searchProviders', 'libgen');
     } catch (_) {}
   });
 
-  test('every source excludes books outside the selected language', () async {
-    for (final source in SearchProviderId.values) {
+  test('every supported source excludes books outside the selected language',
+      () async {
+    for (final source
+        in SearchProviderId.values.where(isSearchProviderSupported)) {
       final provider = _FakeProvider(source.name, [
         BookData(title: 'German', link: 'german', md5: 'de', info: 'German, epub'),
         BookData(title: 'English', link: 'english', md5: 'en', info: 'English, epub'),
@@ -94,6 +98,18 @@ void main() {
         SearchQuery(text: 'book', source: source, language: 'de', filtersEnabled: true));
       expect(result.books.map((book) => book.title), ['German']);
     }
+  });
+
+  test("Anna's Archive is a disabled source even when explicit", () async {
+    expect(isSearchProviderSupported(SearchProviderId.annasArchive), isFalse);
+    final anna = _FakeProvider('annasArchive', [
+      BookData(title: 'AA', link: 'https://a/md5/1', md5: 'a1'),
+    ]);
+    final manager = SearchManager(providers: [anna]);
+    final result = await manager.search(const SearchQuery(
+        text: 'book', source: SearchProviderId.annasArchive));
+    expect(result.books, isEmpty);
+    expect(anna.calls, 0);
   });
 
   const libgenHtml = '''
@@ -220,53 +236,70 @@ void main() {
   });
 
   group('SearchManager fan-out', () {
-    test('an explicit source searches Anna even when Z-Library has results', () async {
+    test('an explicit source searches only that provider', () async {
+      final libgen = _FakeProvider('libgen', [
+        BookData(title: 'Libgen result', link: 'https://l/md5/1', md5: 'l1'),
+      ]);
       final zlib = _FakeProvider('zlibrary', [
-        BookData(title: 'Unusable Z result', link: 'https://z/book/1', md5: 'z1'),
+        BookData(title: 'PIHKAL: A Chemical Love Story', link: 'https://z/book/1', md5: 'z1'),
       ]);
-      final anna = _FakeProvider('annasArchive', [
-        BookData(title: 'PIHKAL: A Chemical Love Story', link: 'https://a/md5/1', md5: 'a1'),
+      final manager = SearchManager(database: MyLibraryDb.instance, providers: [libgen, zlib]);
+      await manager.setProviderEnabled(SearchProviderId.zlibrary, true);
+      final result = await manager.search(const SearchQuery(
+        text: 'pihkal', source: SearchProviderId.zlibrary));
+      expect(result.books.single.title, 'PIHKAL: A Chemical Love Story');
+      expect(libgen.calls, 0);
+      expect(zlib.calls, 1);
+    });
+
+    test('explicit disabled Anna source returns empty, not an error', () async {
+      final error = StateError('Complete the website check');
+      final anna = _FakeProvider('annasArchive', [], error: error);
+      final zlib = _FakeProvider('zlibrary', [
+        BookData(title: 'Z', link: 'https://z/book/1', md5: 'z1'),
       ]);
-      final manager = SearchManager(database: MyLibraryDb.instance, providers: [zlib, anna]);
+      final manager =
+          SearchManager(database: MyLibraryDb.instance, providers: [zlib, anna]);
       await manager.setProviderEnabled(SearchProviderId.zlibrary, true);
       final result = await manager.search(const SearchQuery(
         text: 'pihkal', source: SearchProviderId.annasArchive));
-      expect(result.books.single.title, 'PIHKAL: A Chemical Love Story');
+      expect(result.books, isEmpty);
+      expect(anna.calls, 0);
       expect(zlib.calls, 0);
-      expect(anna.calls, 1);
     });
 
     test('an explicit source preserves actionable errors instead of hiding them', () async {
       final error = StateError('Complete the website check');
-      final anna = _FakeProvider('annasArchive', [], error: error);
-      final manager = SearchManager(database: MyLibraryDb.instance, providers: [anna]);
+      final zlib = _FakeProvider('zlibrary', [], error: error);
+      final manager = SearchManager(database: MyLibraryDb.instance, providers: [zlib]);
+      await manager.setProviderEnabled(SearchProviderId.zlibrary, true);
       await expectLater(manager.search(const SearchQuery(
-        text: 'pihkal', source: SearchProviderId.annasArchive)), throwsA(same(error)));
+        text: 'pihkal', source: SearchProviderId.zlibrary)), throwsA(same(error)));
     });
 
     test('stops at the first provider with results, reports failures',
         () async {
-      // Libgen first in the chain: fails -> chain moves on to AA, which
-      // delivers, and zlib (never reached) stays at 0 calls.
+      // Libgen first in the chain: fails -> chain moves on to Z-Library,
+      // which delivers, and WeLib (never reached) stays at 0 calls.
       final failing = _FakeProvider('libgen', [], error: Exception('down'));
-      final ok = _FakeProvider('annasArchive', [
-        BookData(title: 'AA Book', link: 'https://a/md5/x1', md5: 'md5-1'),
+      final ok = _FakeProvider('zlibrary', [
+        BookData(title: 'Z Book', link: 'https://z/book/x1', md5: 'md5-1'),
       ]);
-      final never = _FakeProvider('zlibrary', [
-        BookData(title: 'Z', link: 'https://z/md5/x1', md5: 'md5-z'),
+      final never = _FakeProvider('welib', [
+        BookData(title: 'WeLib', link: 'https://w/md5/x1', md5: 'md5-w'),
       ]);
       final manager = SearchManager(
         database: MyLibraryDb.instance,
         providers: [failing, ok, never],
       );
       await manager.setProviderEnabled(SearchProviderId.libgen, true);
-      await manager.setProviderEnabled(SearchProviderId.annasArchive, true);
       await manager.setProviderEnabled(SearchProviderId.zlibrary, true);
+      await manager.setProviderEnabled(SearchProviderId.welib, true);
 
       final result = await manager.search(const SearchQuery(text: 'wizard'));
 
       expect(result.books.length, 1);
-      expect(result.books.first.title, 'AA Book');
+      expect(result.books.first.title, 'Z Book');
       expect(result.failedProviders, ['libgen']);
       expect(failing.calls, 1); // it was tried, not skipped
       expect(never.calls, 0); // chain stopped at the first hit
@@ -354,65 +387,97 @@ void main() {
       final off = _FakeProvider('zlibrary', [
         BookData(title: 'Z', link: 'https://z/1', md5: 'z-md5'),
       ]);
-      final on = _FakeProvider('annasArchive', [
-        BookData(title: 'A', link: 'https://a/1', md5: 'a-md5'),
+      final on = _FakeProvider('libgen', [
+        BookData(title: 'A', link: 'https://l/1', md5: 'a-md5'),
       ]);
       final manager = SearchManager(
         database: MyLibraryDb.instance,
         providers: [on, off],
       );
-      // Stored preference (seeded by setUp): annasArchive only.
+      // Stored preference (seeded by setUp): libgen only.
 
       final result = await manager.search(const SearchQuery(text: 'q'));
 
       expect(result.books.length, 1);
+      expect(on.calls, 1);
       expect(off.calls, 0);
     });
 
     // A fresh install has no stored preference; the chain must cover
     // every provider, libgen first.
-    test('with no stored preference, all providers are on', () async {
+    test('with no stored preference, all supported providers are on', () async {
       final db = MyLibraryDb.instance;
       final raw = await db.database;
       await raw.delete('preferences',
           where: 'name = ?', whereArgs: ['searchProviders']);
       addTearDown(() async {
-        await db.savePreference('searchProviders', 'annasArchive');
+        await db.savePreference('searchProviders', 'libgen');
       });
 
       final manager = SearchManager(database: db);
       final enabled = await manager.enabledProviders();
 
-      expect(enabled, containsAll(SearchProviderId.values));
+      expect(enabled, {SearchProviderId.libgen, SearchProviderId.zlibrary, SearchProviderId.welib});
+      expect(enabled, isNot(contains(SearchProviderId.annasArchive)));
+    });
+
+    test('a stored Anna-only toggle list falls back to every supported source',
+        () async {
+      final db = MyLibraryDb.instance;
+      await db.savePreference('searchProviders', 'annasArchive');
+      addTearDown(() => db.savePreference('searchProviders', 'libgen'));
+
+      final anna = _FakeProvider('annasArchive', [
+        BookData(title: 'AA', link: 'https://a/1', md5: 'a1'),
+      ]);
+      final zlib = _FakeProvider('zlibrary', [
+        BookData(title: 'Z', link: 'https://z/1', md5: 'z1'),
+      ]);
+      final manager =
+          SearchManager(database: db, providers: [anna, zlib]);
+
+      final enabled = await manager.enabledProviders();
+      expect(enabled, {SearchProviderId.libgen, SearchProviderId.zlibrary, SearchProviderId.welib});
+
+      final result = await manager.search(const SearchQuery(text: 'q'));
+      expect(result.books.single.title, 'Z');
+      expect(anna.calls, 0);
+    });
+
+    test('disabled Anna toggles cannot be re-enabled or stored', () async {
+      final manager = SearchManager(database: MyLibraryDb.instance);
+      await manager.setProviderEnabled(SearchProviderId.annasArchive, true);
+      await manager.enableAllProviders();
+
+      final raw = await (await MyLibraryDb.instance.database)
+          .query('preferences', where: 'name = ?', whereArgs: ['searchProviders']);
+      final stored = raw.single['value'] as String;
+      expect(stored.split(','), isNot(contains('annasArchive')));
+      expect(stored.split(','), containsAll(['libgen', 'zlibrary', 'welib']));
+      expect(await manager.enabledProviders(),
+          {SearchProviderId.libgen, SearchProviderId.zlibrary, SearchProviderId.welib});
     });
 
     test('last provider cannot be disabled', () async {
       final manager = SearchManager(database: MyLibraryDb.instance);
-      // Default: annasArchive only.
-      await manager.setProviderEnabled(SearchProviderId.annasArchive, false);
+      // Stored preference (seeded by setUp): libgen only.
+      await manager.setProviderEnabled(SearchProviderId.libgen, false);
       final enabled = await manager.enabledProviders();
-      expect(enabled, {SearchProviderId.annasArchive});
+      expect(enabled, {SearchProviderId.libgen});
     });
 
     test('toggles persist through the preferences table', () async {
       final manager = SearchManager(database: MyLibraryDb.instance);
-      await manager.setProviderEnabled(SearchProviderId.libgen, true);
       await manager.setProviderEnabled(SearchProviderId.zlibrary, true);
 
       final reRead = SearchManager(database: MyLibraryDb.instance);
       final enabled = await reRead.enabledProviders();
-      expect(
-          enabled,
-          containsAll([
-            SearchProviderId.annasArchive,
-            SearchProviderId.libgen,
-            SearchProviderId.zlibrary,
-          ]));
+      expect(enabled, {SearchProviderId.libgen, SearchProviderId.zlibrary});
 
       await reRead.setProviderEnabled(SearchProviderId.zlibrary, false);
       final afterOff = await SearchManager(database: MyLibraryDb.instance)
           .enabledProviders();
-      expect(afterOff, isNot(contains(SearchProviderId.zlibrary)));
+      expect(afterOff, {SearchProviderId.libgen});
     });
   });
 

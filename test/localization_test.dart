@@ -62,6 +62,23 @@ void main() {
     }
   });
 
+  test('shutdown notice and about copy name the remaining libraries', () {
+    for (final locale in locales) {
+      final arb = _readArb(locale);
+      final title = arb['annaShutdownTitle'] as String;
+      final body = arb['annaShutdownBody'] as String;
+      expect(title, contains("Anna's Archive"), reason: locale);
+      expect(title, contains('😢'), reason: locale);
+      expect(body, contains('Library Genesis'), reason: locale);
+      expect(body, contains('Z-Library'), reason: locale);
+      expect(body, contains('WeLib'), reason: locale);
+      final about = arb['aboutDescription'] as String;
+      expect(about, contains('Library Genesis'), reason: locale);
+      expect(about, contains('Z-Library'), reason: locale);
+      expect(about, contains('WeLib'), reason: locale);
+    }
+  });
+
   test('German translations actually differ from English', () {
     final en = _readArb('en');
     final de = _readArb('de');

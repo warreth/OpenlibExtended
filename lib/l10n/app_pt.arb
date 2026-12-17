@@ -98,7 +98,7 @@
   "loading": "Carregando...",
   "unknown": "Desconhecido",
   "about": "Sobre",
-  "aboutDescription": "Um app de código aberto para baixar e ler livros de bibliotecas paralelas (Anna's Archive).",
+  "aboutDescription": "Um app de código aberto para baixar e ler livros de bibliotecas paralelas (Library Genesis, Z-Library e WeLib).",
   "aboutForkNote": "Esta é uma versão derivada (fork) mantida por warreth para uso pessoal e atualizações da comunidade.",
   "aboutOriginalNote": "App original de dstark5 (https://github.com/dstark5/Openlib).",
   "version": "Versão",
@@ -284,5 +284,7 @@
   "whatsNewContinue": "Continuar",
   "whatsNewFeatureSpeed": "Os downloads começam mais rápido: sem sondagem de espelhos, servidores rápidos primeiro, gateways IPFS lentos por último.",
   "whatsNewFeatureSourceLabels": "Agora cada resultado de busca e download mostra de qual catálogo veio.",
-  "whatsNewFeatureCovers": "Capas ausentes do LibGen são buscadas na página de detalhes do livro."
+  "whatsNewFeatureCovers": "Capas ausentes do LibGen são buscadas na página de detalhes do livro.",
+  "annaShutdownTitle": "O Anna's Archive encerrou 😢",
+  "annaShutdownBody": "Pesquisar e baixar do Anna's Archive não funciona mais. Library Genesis (LibGen), Z-Library e WeLib continuam funcionando."
 }

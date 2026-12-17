@@ -1,4 +1,5 @@
 import 'package:openlib/core/book_language.dart';
+import 'package:openlib/core/sources.dart';
 // Dart imports:
 import 'dart:async';
 
@@ -21,6 +22,12 @@ import 'package:openlib/services/webview_challenge_solver.dart';
 
 /// One searchable catalog the app can query.
 enum SearchProviderId { annasArchive, libgen, zlibrary, welib }
+
+/// Whether [id] is a source this build offers. Anna's Archive stays in
+/// the tree but is excluded from search, preferences and UI while
+/// [annasArchiveEnabled] is false.
+bool isSearchProviderSupported(SearchProviderId id) =>
+    id != SearchProviderId.annasArchive || annasArchiveEnabled;
 
 /// A source of [BookData] results. Implementations own their fetching,
 /// parsing and error handling - the manager merges whatever comes back.
@@ -1432,7 +1439,7 @@ class SearchManager {
               LibgenProvider(),
               ZlibraryProvider(),
               WelibProvider(),
-              AnnasArchiveProvider(),
+              if (annasArchiveEnabled) AnnasArchiveProvider(),
             ];
 
   final MyLibraryDb _database;
@@ -1440,26 +1447,34 @@ class SearchManager {
 
   static const _providerPrefsKey = 'searchProviders';
 
-  /// Which providers the user enabled in settings. Defaults to all four:
-  /// LibGen downloads fast and works without a browser challenge when a
-  /// mirror is up; Z-Library is next (DiamWall solves headlessly); WeLib
-  /// and Anna's Archive sit behind Cloudflare/DDoS-Guard and need the
-  /// browser solver, so they come last.
+  /// Which supported providers the user enabled in settings. Defaults to
+  /// every supported source: LibGen downloads fast and works without a
+  /// browser challenge when a mirror is up; Z-Library is next (DiamWall
+  /// solves headlessly); WeLib sits behind Cloudflare and needs the
+  /// browser solver, so it comes last. Stale toggles for disabled sources
+  /// (Anna's Archive) are dropped; if none remain, all supported sources
+  /// are enabled so an old AA-only install can still search.
   Future<Set<SearchProviderId>> enabledProviders() async {
+    final supported = SearchProviderId.values
+        .where(isSearchProviderSupported)
+        .toSet();
     try {
       final stored = await _database.getPreference(_providerPrefsKey);
       final ids = (stored as String).split(',');
-      return ids
+      final enabled = ids
           .map((id) =>
               SearchProviderId.values.where((v) => v.name == id).firstOrNull)
           .whereType<SearchProviderId>()
+          .where(supported.contains)
           .toSet();
+      return enabled.isEmpty ? supported : enabled;
     } catch (_) {
-      return SearchProviderId.values.toSet();
+      return supported;
     }
   }
 
   Future<void> setProviderEnabled(SearchProviderId id, bool enabled) async {
+    if (!isSearchProviderSupported(id)) return;
     final current = await enabledProviders();
     if (enabled) {
       current.add(id);
@@ -1472,26 +1487,30 @@ class SearchManager {
         _providerPrefsKey, current.map((p) => p.name).join(','));
   }
 
-  /// Turns every search provider back on. Used by the upgrade flow so
-  /// a new release's providers are not silently disabled by an old
-  /// install's saved toggles.
+  /// Turns every supported search provider back on. Used by the upgrade
+  /// flow so a new release's providers are not silently disabled by an
+  /// old install's saved toggles.
   Future<void> enableAllProviders() async {
-    await _database.savePreference(_providerPrefsKey,
-        SearchProviderId.values.map((p) => p.name).join(','));
+    final supported = SearchProviderId.values.where(isSearchProviderSupported);
+    await _database.savePreference(
+        _providerPrefsKey, supported.map((p) => p.name).join(','));
   }
 
   /// Searches the enabled providers in order and stops at the first one
   /// that returns results. The order is the provider list order:
   /// LibGen (fast, challenge-free downloads) first, then Z-Library, then
-  /// Anna's Archive (behind DDoS-Guard). A provider that finds nothing
-  /// (empty, not an error) does not stop the chain - the next one runs.
-  /// Errors are collected and surface only when every provider fails.
+  /// WeLib. Disabled sources (Anna's Archive) are skipped even when an
+  /// explicit source asks for one. A provider that finds nothing (empty,
+  /// not an error) does not stop the chain - the next one runs. Errors
+  /// are collected and surface only when every provider fails.
   Future<SearchManagerResult> search(SearchQuery query) async {
     final enabled = await enabledProviders();
     final active = _providers
-        .where((p) => query.source == null
-            ? enabled.contains(p.id)
-            : p.id == query.source)
+        .where((p) =>
+            isSearchProviderSupported(p.id) &&
+            (query.source == null
+                ? enabled.contains(p.id)
+                : p.id == query.source))
         .toList();
     if (active.isEmpty) {
       return const SearchManagerResult(books: [], failedProviders: []);

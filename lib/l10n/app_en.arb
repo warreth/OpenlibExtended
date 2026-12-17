@@ -231,7 +231,7 @@
   "@about": {
     "description": "About page title"
   },
-  "aboutDescription": "An Open source app to download and read books from shadow library (Anna's Archive).",
+  "aboutDescription": "An open source app to download and read books from shadow libraries (Library Genesis, Z-Library and WeLib).",
   "@aboutDescription": {
     "description": "Short app description on the About page"
   },
@@ -1049,5 +1049,13 @@
   "whatsNewFeatureCovers": "Missing LibGen covers are fetched from the book's detail page.",
   "@whatsNewFeatureCovers": {
     "description": "Release note about the lazy cover fix"
+  },
+  "annaShutdownTitle": "Anna's Archive has shut down 😢",
+  "@annaShutdownTitle": {
+    "description": "Onboarding notice heading that Anna's Archive shut down"
+  },
+  "annaShutdownBody": "Searching and downloading from Anna's Archive no longer works. Library Genesis (LibGen), Z-Library and WeLib still work.",
+  "@annaShutdownBody": {
+    "description": "Onboarding notice body naming the libraries that still work"
   }
 }
