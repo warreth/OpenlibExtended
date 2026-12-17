@@ -1,4 +1,5 @@
 // Dart imports:
+import 'dart:ffi' show DynamicLibrary;
 import 'dart:io' show Platform;
 
 // Flutter imports:
@@ -10,6 +11,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:openlib/ui/components/app_navigation_bar.dart';
 import 'package:openlib/ui/home_page.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqlite3/open.dart' as sqlite_open;
 import 'package:desktop_webview_window/desktop_webview_window.dart';
 
 // Project imports:
@@ -65,6 +67,17 @@ void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    if (Platform.isLinux) {
+      sqlite_open.open.overrideFor(sqlite_open.OperatingSystem.linux, () {
+        try {
+          return DynamicLibrary.open('libsqlite3.so');
+        } catch (_) {
+          // Debian/Ubuntu/Linux Mint ship the runtime as libsqlite3.so.0;
+          // the unversioned soname is usually only in -dev packages.
+          return DynamicLibrary.open('libsqlite3.so.0');
+        }
+      });
+    }
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
